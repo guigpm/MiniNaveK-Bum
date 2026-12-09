@@ -5,6 +5,7 @@ O remake tem como alvo dispositivos móveis e está na etapa de definição téc
 | Arquivo | Onde começar |
 | --- | --- |
 | [README.md](README.md) | Objetivos, estado atual, história e referência ao jogo original. |
+| [CONTEXT.md](CONTEXT.md) | Contexto atual enviado aos agentes de IA junto com cada tarefa. |
 | [AGENTS.md](AGENTS.md) | Instruções de trabalho e atualização da documentação. |
 | [MEMORY.md](MEMORY.md) | Estado confirmado, decisões e verificações anteriores. |
 | [TODO.md](TODO.md) | Levantamento do original e decisões pendentes sobre o remake. |

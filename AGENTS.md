@@ -2,14 +2,16 @@
 
 ## Antes de começar
 
-1. Leia o [MEMORY.md](MEMORY.md) da raiz. Este é o **arquivo de memória de trabalho do projeto**. Ele registra decisões tomadas, estado confirmado, verificações já executadas e pendências. Use-o para saber de onde retomar o trabalho.
-2. Leia o [MAP.md](MAP.md) da raiz. Este é o **mapa geral do sistema**. Ele explica a organização do projeto e indica onde começar a rastrear uma rota, comando, job ou serviço, conforme esses pontos de entrada forem implementados.
-3. Siga os links do mapa geral até o `MAP.md` mais próximo do código afetado, quando existir. Esses mapas locais detalham os fluxos, contratos e dependências do módulo. Confira no código ou na configuração atual os pontos dos quais a mudança depende.
-4. Consulte o [TODO.md](TODO.md) para identificar pendências relacionadas à tarefa.
+1. Leia o [CONTEXT.md](CONTEXT.md) da raiz. Ele reúne o **contexto atual do projeto**. Ao enviar uma tarefa a um agente de IA, inclua a versão vigente desse arquivo junto com as instruções da tarefa.
+2. Leia o [MEMORY.md](MEMORY.md) da raiz. Este é o **arquivo de memória de trabalho do projeto**. Ele registra decisões tomadas, estado confirmado, verificações já executadas e pendências. Use-o para saber de onde retomar o trabalho.
+3. Leia o [MAP.md](MAP.md) da raiz. Este é o **mapa geral do sistema**. Ele explica a organização do projeto e indica onde começar a rastrear uma rota, comando, job ou serviço, conforme esses pontos de entrada forem implementados.
+4. Siga os links do mapa geral até o `MAP.md` mais próximo do código afetado, quando existir. Esses mapas locais detalham os fluxos, contratos e dependências do módulo. Confira no código ou na configuração atual os pontos dos quais a mudança depende.
+5. Consulte o [TODO.md](TODO.md) para identificar pendências relacionadas à tarefa.
 
 ## Antes de concluir
 
 - Mantenha o [README.md](README.md) da raiz atualizado com os objetivos do projeto, o estado atual e as decisões que mudem a direção do remake.
+- Atualize o [CONTEXT.md](CONTEXT.md) quando mudarem os objetivos, a direção, as decisões em vigor ou o estado do projeto. Mantenha o resumo alinhado ao README, à memória e às pendências.
 - Atualize o `MEMORY.md` da raiz com as decisões relevantes, os pontos de entrada afetados, as verificações feitas e o que ficou pendente. Mantenha o resumo atual e preserve o histórico das decisões.
 - Atualize o `MAP.md` mais próximo do código quando mudar um fluxo, contrato, dependência ou ponto de entrada. Descreva como a operação funciona e onde ela se resolve. Se o módulo precisar de um guia próprio, crie um `MAP.md` no diretório dele e adicione um link no mapa do aplicativo ou no mapa geral.
 - Se uma mudança afetar tanto o estado do trabalho quanto o funcionamento do sistema, atualize os dois arquivos. Por exemplo, registre a migração e sua validação na memória e documente o novo caminho de execução no mapa do módulo.

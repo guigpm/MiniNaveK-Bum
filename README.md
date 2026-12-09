@@ -35,4 +35,5 @@ Agora, manter-se vivo torna-se prioridade…
 
 - [Site do jogo original](https://mininave.mattioli.dev.br/)
 - [Original Mini Nave](Original%20Mini%20Nave/README.md) — recuperação do lançamento 1.0, código histórico, mapas e manual.
+- [Contexto atual para agentes de IA](CONTEXT.md)
 - [Mapa do projeto](MAP.md)

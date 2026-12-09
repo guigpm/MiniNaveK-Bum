@@ -33,3 +33,7 @@
 - Registrei as fases 1 a 3 no Sistema Solar e a mudança de fundo para outro sistema na primeira troca de nave. O Sol permanece fixo no cenário, enquanto sua direção aparente em relação à nave varia ao longo da viagem.
 - Registrei o uso de partículas para propulsão e estrelas, com paralaxe de velocidades diferentes como hipótese a testar.
 - Conferi no código histórico os grupos de fases, a troca de nave e as rotinas de estrelas. Relacionei esses pontos no [mapa geral](MAP.md) e mantive as validações do remake no [TODO.md](TODO.md).
+
+### 2026-12-09 — Contexto para agentes de IA
+
+- Criei o [CONTEXT.md](CONTEXT.md) com a direção e o estado atual do projeto. Registrei no [AGENTS.md](AGENTS.md) quando atualizar o arquivo e como incluí-lo nas tarefas enviadas aos agentes de IA.
