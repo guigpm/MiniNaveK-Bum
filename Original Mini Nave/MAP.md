@@ -11,6 +11,7 @@ O [README.md](README.md) descreve como recuperar o executável distribuído. Os 
 | Renderização e entrada | [chien2d2.cpp](codigo/chien2d2.cpp) expõe a API Chien2D 2. [chien2d2_gl.cpp](codigo/chien2d2_gl.cpp) implementa o backend OpenGL usado pelo jogo e [chien2d2_sdl.cpp](codigo/chien2d2_sdl.cpp) contém o backend SDL. Os sprites e fontes do lançamento estão em [dados/graficos](dados/graficos). |
 | Áudio | [chienaudio2.cpp](codigo/chienaudio2.cpp) usa SDL_mixer. A extração reúne as músicas de menu, partida e créditos e os efeitos de tiro, explosão e troca de nave em `execucao/sons`. |
 | Configuração e recordes | `CFG.KBUM` guarda a opção de tela cheia. `RECP.KBUM`, `REC.REC` e `RECN.KBUM` guardam pontos, comprimentos e nomes dos seis recordes, respectivamente. [Cripto_FOR_SAVELOAD.cpp](codigo/Cripto_FOR_SAVELOAD.cpp) implementa as rotinas de arquivo e transformação dos nomes. |
+| Recompilação Win32 | [compilar_original.py](ferramentas/compilar_original.py) compila as fontes históricas com Visual C++ via Proton Experimental e liga com `lld-link`. Em seguida, reúne o executável e os arquivos do instalador em `build/` e fornece a imagem de menu que a fonte espera sob o nome `graficos/vidro.png`. |
 
 ## Dados das fases
 
