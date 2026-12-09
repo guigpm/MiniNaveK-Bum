@@ -10,6 +10,7 @@ O remake tem como alvo dispositivos móveis e está na etapa de definição téc
 | [MEMORY.md](MEMORY.md) | Estado confirmado, decisões e verificações anteriores. |
 | [TODO.md](TODO.md) | Levantamento do original e decisões pendentes sobre o remake. |
 | [Original Mini Nave](Original%20Mini%20Nave/README.md) | Instruções para recuperar e abrir o lançamento histórico. |
+| [Build Win32 do original](Original%20Mini%20Nave/README.md#recompilar-para-windows-x86) | Recompilação do código histórico e empacotamento dos recursos de execução. |
 | [Mapa técnico do original](Original%20Mini%20Nave/MAP.md) | Código de referência, inicialização, menus, fases, dependências e recordes. |
 | [Triagem do acervo](Original%20Mini%20Nave/documentacao/Acervo.md) | Origem dos arquivos, diferenças entre versões e critérios de seleção. |
 

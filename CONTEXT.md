@@ -12,8 +12,10 @@ Este é o contexto de projeto enviado aos agentes de IA junto com as instruçõe
 ## Estado atual
 
 - O remake está em definição. Tecnologia, sistemas operacionais iniciais e orientação de tela seguem em aberto.
-- O lançamento 1.0 de 2010 foi recuperado. A pasta [Original Mini Nave](Original%20Mini%20Nave/README.md) reúne código histórico em C++, recursos do lançamento, manual e instruções para extração. A execução gráfica e a recompilação histórica ainda precisam ser validadas.
-- O acervo bruto `OLD - Mini Nave/` e a extração local `Original Mini Nave/execucao/` são ignorados pelo Git.
+- O lançamento 1.0 de 2010 foi recuperado. A pasta [Original Mini Nave](Original%20Mini%20Nave/README.md) reúne código histórico em C++, recursos, manual e instruções para extrair e recompilar.
+- O executável recompilado está em `Original Mini Nave/build/Mini Nave K-Bum.exe`. Para rodá-lo, use a própria pasta `build` como diretório de trabalho. Se a pasta local estiver ausente, siga o [comando de recompilação](Original%20Mini%20Nave/README.md#recompilar-para-windows-x86) com o instalador e o SDK SDL do acervo.
+- As fontes históricas ficaram intactas. O build usa os recursos do instalador e inclui `graficos/vidro.png` como cópia da imagem de vidro do menu. No Proton Experimental 11.0, foram conferidos o menu, os controles, o movimento e disparo na fase 1, a pausa, a abertura de um fluxo de áudio e a gravação dos arquivos de recordes. A comparação da campanha completa segue pendente.
+- O acervo bruto `OLD - Mini Nave/` e os pacotes locais `Original Mini Nave/execucao/` e `Original Mini Nave/build/` são ignorados pelo Git.
 
 ## Onde retomar o trabalho
 

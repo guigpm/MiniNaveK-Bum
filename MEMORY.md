@@ -4,7 +4,8 @@
 
 - O Mini Nave K-Bum é um remake mobile de um jogo universitário. A jogabilidade será 2D com elementos 3D na apresentação. A tecnologia, os sistemas operacionais iniciais e a orientação de tela estão em aberto.
 - A [referência do original](Original%20Mini%20Nave/README.md) inclui código histórico e a recuperação do lançamento 1.0, de 29/08/2010. Use o [mapa técnico](Original%20Mini%20Nave/MAP.md) para localizar menus, fases, comportamentos de inimigos e persistência.
-- O acervo bruto `OLD - Mini Nave/` e a pasta local `Original Mini Nave/execucao/` estão ignorados no Git.
+- O código histórico foi recompilado para Win32 com Visual C++ via Proton Experimental e `lld-link`. O executável recompilado está em `Original Mini Nave/build/`.
+- O acervo bruto `OLD - Mini Nave/` e os pacotes locais `Original Mini Nave/execucao/` e `Original Mini Nave/build/` estão ignorados no Git.
 - As pendências de levantamento e de decisão técnica estão no [TODO.md](TODO.md).
 
 ## Histórico
@@ -37,3 +38,10 @@
 ### 2026-12-09 — Contexto para agentes de IA
 
 - Criei o [CONTEXT.md](CONTEXT.md) com a direção e o estado atual do projeto. Registrei no [AGENTS.md](AGENTS.md) quando atualizar o arquivo e como incluí-lo nas tarefas enviadas aos agentes de IA.
+
+### 2026-12-09 — Build Win32 do jogo histórico
+
+- Recompilei as 11 unidades C++ históricas sem alterar as fontes. Usei o Visual C++ 14.40 e o SDK Windows 10.0.22621.0 do disco do Windows, o Proton Experimental da Steam e o `lld-link` do sistema. Usei o SDK SDL do acervo.
+- Montei o pacote com o executável novo, 101 arquivos idênticos aos do instalador e uma cópia local de `botaomenuvid.png` chamada `vidro.png`. Conferi que os 68 caminhos de gráficos, mapas e áudio presentes no novo executável existem no pacote.
+- Abri o executável distribuído e o recompilado no Proton Experimental 11.0. Conferi menu, tela de controles e entrada da partida nos dois. No build, conferi também a fase 1 com movimento, disparo e pausa, a abertura de um fluxo de áudio no PipeWire e a gravação dos três arquivos de recordes ao sair pelo menu. Registrei o [comando de recompilação](Original%20Mini%20Nave/README.md#recompilar-para-windows-x86) e mantive a comparação da campanha nas pendências.
+- Atualizei o [CONTEXT.md](CONTEXT.md) com o caminho de execução, os requisitos para refazer o pacote local e o escopo da validação, para que outro agente possa retomar o trabalho.

@@ -17,9 +17,9 @@ Partículas representam a propulsão da nave e as estrelas ao fundo. O paralaxe 
 
 ## Estado do projeto
 
-Recuperamos o Mini Nave K-Bum 1.0 a partir do instalador de 2010 e organizamos o material de estudo em [Original Mini Nave](Original%20Mini%20Nave/README.md).
+Recuperamos o Mini Nave K-Bum 1.0 a partir do instalador de 2010 e organizamos o material de estudo em [Original Mini Nave](Original%20Mini%20Nave/README.md). A referência histórica também tem um [build Win32 recompilado](Original%20Mini%20Nave/README.md#recompilar-para-windows-x86) para testes no Proton Experimental.
 
-A validação gráfica do executável e a recompilação do código histórico estão pendentes. O alvo do remake é mobile, e a tecnologia, os sistemas operacionais iniciais e a orientação de tela ainda estão em aberto. Acompanhe os próximos passos no [TODO.md](TODO.md).
+O alvo do remake é mobile, e a tecnologia, os sistemas operacionais iniciais e a orientação de tela ainda estão em aberto. Acompanhe os próximos passos no [TODO.md](TODO.md).
 
 ## História
 
