@@ -21,3 +21,8 @@
 - Encontramos o manual, o site arquivado e três cópias idênticas do instalador 1.0. Extraímos 102 arquivos do pacote Clickteam e confirmamos que todos os 69 caminhos de mapas, gráficos e áudio referenciados pelo binário existem. A [triagem do acervo](Original%20Mini%20Nave/documentacao/Acervo.md) documenta as variantes e os projetos de estudo deixados no arquivo bruto.
 - Organizamos 28 mapas FMP e 35 imagens do lançamento para estudo. Combinamos o ponto de entrada de `_BRUNO_` com os módulos e projetos Win32 de `_ATUALIZADO_`, preservando os arquivos históricos. A origem mais próxima encontrada ainda apresenta diferenças para o binário lançado, como o carregamento de `vidro.png`.
 - Criamos um extrator reproduzível e um inventário de tamanho e SHA-256. Validamos os 102 hashes, a igualdade dos 63 recursos selecionados com o pacote, a recusa de sobrescrita e a regra de exclusão do Git. Wine e Xvfb falharam ao inicializar no ambiente, antes da abertura do jogo. A execução gráfica e a recompilação estão pendentes.
+
+### 2026-12-09 — README e padrão de commits
+
+- Registrei os objetivos e o estado do remake no [README.md](README.md) e acrescentei ao [AGENTS.md](AGENTS.md) a rotina de atualização e o padrão de mensagens de commit em primeira pessoa no passado.
+- Conferi que o índice do Git preservou os bytes dos arquivos históricos e deixou de fora o acervo bruto e a pasta de execução.

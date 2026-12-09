@@ -4,7 +4,7 @@ O repositório está na etapa de definição do remake. O jogo universitário us
 
 | Arquivo | Onde começar |
 | --- | --- |
-| [README.md](README.md) | Contexto, história e link para o site do jogo original. |
+| [README.md](README.md) | Objetivos, estado atual, história e referência ao jogo original. |
 | [AGENTS.md](AGENTS.md) | Instruções de trabalho e atualização da documentação. |
 | [MEMORY.md](MEMORY.md) | Estado confirmado, decisões e verificações anteriores. |
 | [TODO.md](TODO.md) | Levantamento do original e decisões pendentes sobre o remake. |

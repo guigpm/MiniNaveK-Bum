@@ -1,6 +1,18 @@
 # Mini Nave K-Bum
 
-Remake de um jogo criado na faculdade. As fontes recuperadas usam C++, SDL 1.2 e OpenGL. A plataforma e a tecnologia do remake ainda estão em definição.
+Remake de um jogo criado na faculdade. As fontes recuperadas usam C++, SDL 1.2 e OpenGL.
+
+## Objetivos
+
+- Preservar o lançamento original como referência de estudo, com seu código histórico, mapas e documentação.
+- Identificar os elementos de jogabilidade e apresentação que orientarão o remake.
+- Definir as plataformas-alvo e escolher a tecnologia da nova versão.
+
+## Estado do projeto
+
+Recuperamos o Mini Nave K-Bum 1.0 a partir do instalador de 2010 e organizamos o material de estudo em [Original Mini Nave](Original%20Mini%20Nave/README.md).
+
+A validação gráfica do executável e a recompilação do código histórico estão pendentes. O remake está na etapa de definição de plataforma e tecnologia. Acompanhe os próximos passos no [TODO.md](TODO.md).
 
 ## História
 
