@@ -2,7 +2,7 @@
 
 ## Estado atual
 
-- O Mini Nave K-Bum é um remake de um jogo universitário. As fontes antigas confirmam C++, SDL 1.2 e OpenGL. A plataforma e a tecnologia do remake estão em aberto.
+- O Mini Nave K-Bum é um remake mobile de um jogo universitário. A jogabilidade será 2D com elementos 3D na apresentação. A tecnologia, os sistemas operacionais iniciais e a orientação de tela estão em aberto.
 - A [referência do original](Original%20Mini%20Nave/README.md) inclui código histórico e a recuperação do lançamento 1.0, de 29/08/2010. Use o [mapa técnico](Original%20Mini%20Nave/MAP.md) para localizar menus, fases, comportamentos de inimigos e persistência.
 - O acervo bruto `OLD - Mini Nave/` e a pasta local `Original Mini Nave/execucao/` estão ignorados no Git.
 - As pendências de levantamento e de decisão técnica estão no [TODO.md](TODO.md).
@@ -26,3 +26,10 @@
 
 - Registrei os objetivos e o estado do remake no [README.md](README.md) e acrescentei ao [AGENTS.md](AGENTS.md) a rotina de atualização e o padrão de mensagens de commit em primeira pessoa no passado.
 - Conferi que o índice do Git preservou os bytes dos arquivos históricos e deixou de fora o acervo bruto e a pasta de execução.
+
+### 2026-12-09 — Direção mobile do remake
+
+- Registrei a apresentação mais limpa e adaptável a múltiplas resoluções e proporções. A nave deve inclinar visualmente nas manobras laterais, com iluminação e sombras coerentes.
+- Registrei as fases 1 a 3 no Sistema Solar e a mudança de fundo para outro sistema na primeira troca de nave. O Sol permanece fixo no cenário, enquanto sua direção aparente em relação à nave varia ao longo da viagem.
+- Registrei o uso de partículas para propulsão e estrelas, com paralaxe de velocidades diferentes como hipótese a testar.
+- Conferi no código histórico os grupos de fases, a troca de nave e as rotinas de estrelas. Relacionei esses pontos no [mapa geral](MAP.md) e mantive as validações do remake no [TODO.md](TODO.md).

@@ -1,18 +1,25 @@
 # Mini Nave K-Bum
 
-Remake de um jogo criado na faculdade. As fontes recuperadas usam C++, SDL 1.2 e OpenGL.
+Remake mobile de um jogo criado na faculdade. As fontes recuperadas usam C++, SDL 1.2 e OpenGL.
 
 ## Objetivos
 
 - Preservar o lançamento original como referência de estudo, com seu código histórico, mapas e documentação.
-- Identificar os elementos de jogabilidade e apresentação que orientarão o remake.
-- Definir as plataformas-alvo e escolher a tecnologia da nova versão.
+- Manter a jogabilidade em 2D e usar elementos 3D para dar volume à nave, com inclinação nas manobras laterais e sombras coerentes com a iluminação.
+- Fazer uma apresentação mais limpa, com leitura clara da nave e dos elementos da partida em diferentes resoluções e proporções de tela.
+- Usar o fundo, a iluminação e as trocas de nave para tornar a progressão da campanha visível.
+
+## Direção visual
+
+Nas fases 1, 2 e 3, o cenário representa o Sistema Solar com liberdade artística. O Sol é a fonte fixa de luz no cenário. Conforme a viagem avança, sua posição aparente muda em relação à nave, alterando a direção da luz e das sombras entre as fases. Na primeira troca de nave, a campanha passa para outro sistema e o fundo muda para marcar a transição.
+
+Partículas representam a propulsão da nave e as estrelas ao fundo. O paralaxe é uma opção para dar profundidade, com camadas de estrelas em velocidades diferentes.
 
 ## Estado do projeto
 
 Recuperamos o Mini Nave K-Bum 1.0 a partir do instalador de 2010 e organizamos o material de estudo em [Original Mini Nave](Original%20Mini%20Nave/README.md).
 
-A validação gráfica do executável e a recompilação do código histórico estão pendentes. O remake está na etapa de definição de plataforma e tecnologia. Acompanhe os próximos passos no [TODO.md](TODO.md).
+A validação gráfica do executável e a recompilação do código histórico estão pendentes. O alvo do remake é mobile, e a tecnologia, os sistemas operacionais iniciais e a orientação de tela ainda estão em aberto. Acompanhe os próximos passos no [TODO.md](TODO.md).
 
 ## História
 
