@@ -160,6 +160,7 @@ final class FlightView extends View {
         stopTouch();
         scene = Scene.WARP;
         warp = 0;
+        audio.playWarp();
         invalidate();
     }
 

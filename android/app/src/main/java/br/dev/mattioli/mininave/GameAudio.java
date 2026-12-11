@@ -11,6 +11,7 @@ final class GameAudio {
     private final int shot;
     private final int impact;
     private MediaPlayer music;
+    private MediaPlayer warpEffect;
     private int theme;
     private boolean active;
     private float musicVolume;
@@ -31,9 +32,11 @@ final class GameAudio {
         musicVolume = musicPercent / 100f;
         effectsVolume = effectsPercent / 100f;
         if (music != null) music.setVolume(musicVolume, musicVolume);
+        if (warpEffect != null) warpEffect.setVolume(effectsVolume, effectsVolume);
     }
 
     void playTheme(boolean flying) {
+        if (!flying) releaseWarp();
         int track = flying ? R.raw.mjogo : R.raw.audiomenu;
         if (track == theme) return;
         theme = track;
@@ -49,16 +52,37 @@ final class GameAudio {
     void resume() {
         active = true;
         if (music != null) music.start();
+        if (warpEffect != null) warpEffect.start();
     }
 
     void pause() {
         active = false;
         if (music != null && music.isPlaying()) music.pause();
+        if (warpEffect != null && warpEffect.isPlaying()) warpEffect.pause();
         sounds.autoPause();
     }
 
     void fire() { effect(shot, .22f); }
     void impact() { effect(impact, .55f); }
+
+    void playWarp() {
+        releaseWarp();
+        warpEffect = MediaPlayer.create(context, R.raw.troca);
+        if (warpEffect != null) {
+            warpEffect.setVolume(effectsVolume, effectsVolume);
+            warpEffect.setOnCompletionListener(player -> {
+                if (player == warpEffect) releaseWarp();
+            });
+            if (active) warpEffect.start();
+        }
+    }
+
+    private void releaseWarp() {
+        if (warpEffect != null) {
+            warpEffect.release();
+            warpEffect = null;
+        }
+    }
 
     private void effect(int id, float gain) {
         if (!active || effectsVolume == 0) return;
@@ -68,6 +92,7 @@ final class GameAudio {
 
     void release() {
         if (music != null) music.release();
+        releaseWarp();
         sounds.release();
     }
 }
