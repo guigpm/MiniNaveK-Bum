@@ -14,6 +14,7 @@
 - Atualize o [CONTEXT.md](CONTEXT.md) quando mudarem os objetivos, a direção, as decisões em vigor ou o estado do projeto. Mantenha o resumo alinhado ao README, à memória e às pendências.
 - Atualize o `MEMORY.md` da raiz com as decisões relevantes, os pontos de entrada afetados, as verificações feitas e o que ficou pendente. Mantenha o resumo atual e preserve o histórico das decisões.
 - Atualize o `MAP.md` mais próximo do código quando mudar um fluxo, contrato, dependência ou ponto de entrada. Descreva como a operação funciona e onde ela se resolve. Se o módulo precisar de um guia próprio, crie um `MAP.md` no diretório dele e adicione um link no mapa do aplicativo ou no mapa geral.
+- Registre as decisões técnicas no `DECISOES.md` mais próximo do módulo. Inclua o motivo da escolha, as alternativas relevantes e o que justificaria revê-la. Ligue o registro no mapa do módulo.
 - Se uma mudança afetar tanto o estado do trabalho quanto o funcionamento do sistema, atualize os dois arquivos. Por exemplo, registre a migração e sua validação na memória e documente o novo caminho de execução no mapa do módulo.
 - Registre no [TODO.md](TODO.md) os trabalhos adiados e os casos que exigem mudanças maiores. Descreva o que falta e aponte os arquivos ou fluxos envolvidos. Atualize a lista conforme o trabalho avançar e marque cada item como concluído após a validação.
 

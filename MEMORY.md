@@ -2,7 +2,7 @@
 
 ## Estado atual
 
-- O Mini Nave K-Bum é um remake mobile de um jogo universitário. A jogabilidade será 2D com elementos 3D na apresentação. A tecnologia, os sistemas operacionais iniciais e a orientação de tela estão em aberto.
+- O Mini Nave K-Bum é um remake mobile de um jogo universitário. O [protótipo inicial](android/README.md) usa Java, Canvas e Gradle para Android em retrato. A tecnologia da versão avançada com elementos 3D segue em avaliação.
 - A [referência do original](Original%20Mini%20Nave/README.md) inclui código histórico e a recuperação do lançamento 1.0, de 29/08/2010. Use o [mapa técnico](Original%20Mini%20Nave/MAP.md) para localizar menus, fases, comportamentos de inimigos e persistência.
 - O código histórico foi recompilado para Win32 com Visual C++ via Proton Experimental e `lld-link`. O executável recompilado está em `Original Mini Nave/build/`.
 - O acervo bruto `OLD - Mini Nave/` e os pacotes locais `Original Mini Nave/execucao/` e `Original Mini Nave/build/` estão ignorados no Git.
@@ -45,3 +45,30 @@
 - Montei o pacote com o executável novo, 101 arquivos idênticos aos do instalador e uma cópia local de `botaomenuvid.png` chamada `vidro.png`. Conferi que os 68 caminhos de gráficos, mapas e áudio presentes no novo executável existem no pacote.
 - Abri o executável distribuído e o recompilado no Proton Experimental 11.0. Conferi menu, tela de controles e entrada da partida nos dois. No build, conferi também a fase 1 com movimento, disparo e pausa, a abertura de um fluxo de áudio no PipeWire e a gravação dos três arquivos de recordes ao sair pelo menu. Registrei o [comando de recompilação](Original%20Mini%20Nave/README.md#recompilar-para-windows-x86) e mantive a comparação da campanha nas pendências.
 - Atualizei o [CONTEXT.md](CONTEXT.md) com o caminho de execução, os requisitos para refazer o pacote local e o escopo da validação, para que outro agente possa retomar o trabalho.
+
+### 2026-12-10 — Primeiro protótipo Android
+
+- Implementei a adaptação da fase 1 com pilotagem por inclinação, recalibração, tiro automático, pontuação e vidas. Reaproveitei quatro sprites e três FMPs do original sem alterar o diretório histórico.
+- Escolhi Java, Android SDK, Canvas e Gradle como base do protótipo em retrato. Registrei os motivos, os critérios de revisão e os pontos de entrada no [mapa](android/MAP.md) e nas [decisões](android/DECISOES.md).
+- Instalei o Android Studio, o JDK 21 de build, o SDK e o AVD `MiniNave_API35` em `.android-local/`. O atalho **Mini Nave K-Bum — Android Studio** abre o módulo Android com as ferramentas locais.
+- Gerei e verifiquei a assinatura de `app-debug.apk` e executei `lintDebug`. Instalei e abri o APK no emulador API 35 com KVM. Conferi tiro automático sem toque, movimento nos dois eixos, recalibração com inclinação mantida e enquadramento em 1080 × 2340 e 1080 × 1920. Verifiquei que os sete recursos do APK são idênticos aos arquivos originais. Os testes em aparelhos físicos seguem pendentes.
+
+### 2026-12-10 — Android Studio externo
+
+- Removi a instalação do Android Studio de `.android-local/`, o arquivo de instalação baixado e o atalho que abria o IDE local. Conferi que o SDK, o JDK 21, o emulador, o AVD e o APK de teste continuam disponíveis. Atualizei o [README do Android](android/README.md) para abrir o projeto em uma instalação externa.
+- Verifiquei a instalação Flatpak `com.google.AndroidStudio`. A pasta externa de SDK indicada está vazia e é gravável pelo usuário no host, mas fica fora do acesso atual do aplicativo. O SDK já instalado continua em `.android-local/sdk/`. A configuração do SDK externo aguarda autorização para a permissão do Flatpak e a cópia dos pacotes.
+- Após a autorização, movi o SDK para `/mnt/D_M2_2T/home/mattioli/Android/SDK`, dei ao Flatpak acesso de leitura e escrita à pasta `Android` e configurei o `ANDROID_HOME` do aplicativo e o `sdk.dir` local do projeto. Confirmei pelo sandbox que o SDK é gravável, que o ADB executa e que o SDK Manager lista a plataforma 35, o emulador e a imagem instalada. O Gradle aceitou o novo caminho no build offline de depuração.
+- Concedi ao Android Studio Flatpak acesso de leitura e escrita a `/mnt/D_M2_2T/_Projetos`. Conferi no sandbox que o módulo Android está gravável e que o mapa FMP original está legível.
+- Tornei autocontida a configuração do JDK 21 local para o Flatpak, registrei o AVD `MiniNave_API35` e recompilei o APK dentro do sandbox. Reusei a chave de depuração anterior para instalar e abrir o jogo no emulador sem apagar os dados do aplicativo.
+- Identifiquei o travamento da interface do Android Studio durante a inicialização do Fontconfig. Configurei um arquivo de fontes apenas para o Flatpak, arquivei os bloqueios deixados pelas instâncias encerradas e confirmei que o comando do atalho oficial abriu o assistente inicial. A sincronização gráfica do módulo continua pendente.
+
+### 2026-12-10 — Primeira frota 3D e fases 1 e 2
+
+- Confirmei que o executável do diretório instalado `Mini Nave K-Bum 1.0/` é idêntico ao binário recuperado. Os FMPs e o código indicam Flux, Marco e meteoros nas duas fases, com o primeiro chefe só no fim da fase 2.
+- Modelei MiniNave 1, Flux, Marco, o chefe da fase 2 e o meteoro em OBJ/MTL. Mantive a simulação 2D e projetei as malhas com iluminação direcional no Canvas. Redesenhei o ícone com referência à MiniNave 3. O [catálogo](android/MODELOS.md) documenta as malhas e a edição.
+- Implementei os menus, a abertura e a transição em hiperespaço e os níveis persistentes de música, efeitos sonoros e gráficos. O nível zero usa imagens fixas. O nível 100 libera o limite de partículas. Usei áudio sintetizado nesta etapa.
+- Validei assinatura, lint, menus e os níveis gráficos extremos no emulador. Testei a progressão e a rajada do chefe na simulação Java. Registrei as etapas e os testes físicos pendentes em [PROGRESSO.md](PROGRESSO.md).
+
+### 2026-12-11 — Registro da primeira versão das fases 1 e 2
+
+- Separei a entrega em um commit para o protótipo Android 0.2.0 e outro para a documentação geral. Conferi que os seis mapas FMP já estavam versionados e que o Git ignora o acervo, a instalação Windows, as configurações locais e o APK gerado.

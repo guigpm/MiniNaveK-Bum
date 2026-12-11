@@ -19,7 +19,7 @@ Partículas representam a propulsão da nave e as estrelas ao fundo. O paralaxe 
 
 Recuperamos o Mini Nave K-Bum 1.0 a partir do instalador de 2010 e organizamos o material de estudo em [Original Mini Nave](Original%20Mini%20Nave/README.md). A referência histórica também tem um [build Win32 recompilado](Original%20Mini%20Nave/README.md#recompilar-para-windows-x86) para testes no Proton Experimental.
 
-O alvo do remake é mobile, e a tecnologia, os sistemas operacionais iniciais e a orientação de tela ainda estão em aberto. Acompanhe os próximos passos no [TODO.md](TODO.md).
+O [protótipo Android](android/README.md) cobre as fases 1 e 2, com controle por inclinação, tiro automático, menus e uma abertura em hiperespaço. Os mapas vêm do original e a [frota do remake](android/MODELOS.md) usa malhas 3D editáveis. Java e Canvas continuam como base desta etapa. O [progresso](PROGRESSO.md) e as [pendências](TODO.md) registram a retomada.
 
 ## História
 

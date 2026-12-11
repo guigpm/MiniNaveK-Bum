@@ -1,0 +1,12 @@
+# Progresso do remake
+
+## 2026-12-10 — Fases 1 e 2
+
+- Escopo atual: menu inicial, configurações de volume e efeitos, abertura em hiperespaço e primeira leva de modelos 3D com base nas fases 1 e 2.
+- Referências: instalação Windows em `Mini Nave K-Bum 1.0/`, capturas do usuário e fontes em `Original Mini Nave/codigo/`.
+- O executável instalado coincide por SHA-256 com o 1.0 recuperado. As fases 1 e 2 usam Flux, Marco e meteoros. A fase 1 termina após as ondas. O primeiro chefe está na fase 2 e alterna seis tiros entre dois canhões durante a varredura lateral.
+- A primeira frota está em `android/app/src/main/assets/modelos/`. O mesmo OBJ/MTL entra no APK e pode ser importado em um editor 3D. A MiniNave 3 orientou o novo ícone. Os modelos da MiniNave 2, MiniNave 3 e da frota das fases seguintes entram em outra etapa.
+- Implementados menu, controles persistentes de música, efeitos sonoros e quantidade de partículas, imagens estáticas no nível zero, hiperespaço e progressão para a fase 2. O áudio do protótipo foi sintetizado para o remake.
+- Validei o APK assinado de depuração no emulador API 35. Conferi menus, ajuste e persistência dos três níveis, abertura em hiperespaço com 0% e 100%, entrada na fase 1 e saída pelo menu. As capturas locais estão em `.android-local/evidencias/remodel/`.
+- Validei as cinco malhas com índices válidos, faces sem degeneração e arestas fechadas. Na simulação, conferi as 138 e 210 entradas dos FMPs, a fase 1 sem chefe, os pontos e vidas preservados para a fase 2, os seis disparos alternados e o encerramento após derrotar o chefe.
+- Retomada: jogar as fases completas em um celular para ajustar a dificuldade, o áudio e os limites de partículas. Começar a fase 3 pela MiniNave 2 e pela definição da transição de cenário depois desse teste.
