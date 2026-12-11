@@ -44,3 +44,23 @@
 
 - Adicionei uma entrada no menu para começar qualquer fase com invencibilidade opcional e pontuação de treino. Concluir uma partida de Free Play mantém os recordes e o Diário de viagem da campanha.
 - O acesso está aberto durante o desenvolvimento. A condição preparada para a versão futura requer vencer a fase 8 da campanha. Testei a prática e o retorno à campanha e encerrei o emulador.
+
+## 2026-12-11 — Propulsão e disparos das MiniNaves
+
+- Os dois bocais das três MiniNaves emitem jatos separados mesmo no nível gráfico zero. O tiro automático sai dos pontos marcados nas malhas, com uma salva de 1, 2 ou 4 tiros conforme a nave.
+- Use o Free Play nas fases 0, 4 e 7 para conferir cada nave. Validei as origens, a inclinação e os extremos do ajuste gráfico no emulador. A próxima verificação é a leitura das salvas em uma partida normal no celular.
+
+## 2026-12-11 — Segunda etapa do chefe final
+
+- A barra de vida marca a transição da fase 8. A segunda etapa alterna ataques de três canhões, com escudo durante aviso e disparo e recuperação vulnerável.
+- Validei o fluxo da fase 8 no emulador com avanço controlado. Para retomar, inicie a fase 8 no Free Play e jogue o combate em ritmo normal para testar a leitura dos avisos e os intervalos.
+
+## 2026-12-11 — Identidade visual do menu
+
+- A nave animada agora tem espaço próprio e resolve a sobreposição de faces por pixel. O título e os botões usam as fontes do lançamento, com botões metálicos recriados para toque.
+- Validei em duas proporções de tela. A próxima confirmação é abrir o APK no S23+ e observar o giro completo da nave e a leitura dos rótulos.
+
+## 2026-12-11 — Renderização das malhas em voo
+
+- Menu e voo passaram a usar o mesmo cálculo de profundidade por pixel. Conferi a MiniNave nas fases 0, 4 e 7, os asteroides, os esquadrões e as sete malhas de chefes no emulador.
+- Para retomar em aparelho físico, compare as fases 0, 4 e 7 com as capturas do S23+ e meça o tempo de quadro nas formações densas.

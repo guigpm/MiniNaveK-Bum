@@ -113,3 +113,27 @@ Usei o mesmo voo da campanha para praticar da fase escolhida até a fase 8. A se
 A pontuação de treino é apresentada no HUD e no resultado. A campanha é a fonte dos recordes locais e da conclusão registrada no Diário de viagem. Assim, praticar diretamente na última fase não antecipa um capítulo nem o desbloqueio do próprio Free Play.
 
 A liberação de desenvolvimento está centralizada em `FREE_PLAY_DURING_DEVELOPMENT`, em `MainActivity`. Ao desligá-la, o botão aparece apenas após a vitória na fase 8 da campanha. Reaproveitei a última fase concluída, que já existe no armazenamento do Diário, para reconhecer as vitórias de instalações existentes.
+
+## 2026-12-11 — Propulsão e tiro automático da frota
+
+Marquei as saídas de propulsão e de tiro nos OBJs para que acompanhem a inclinação da nave e possam ser ajustadas junto com a geometria. Mantive o orçamento total de 18 partículas e distribuí esse limite entre os dois bocais. No nível gráfico 0, cada bocal usa uma imagem fixa.
+
+O feixe de mineração do prólogo é o disparo automático da MiniNave 1. Ele aparece como um pulso longo e fino, com uma colisão que acompanha seu comprimento. A MiniNave 2 lança dois projéteis. A MiniNave 3 ganhou duas saídas em cada ponta de lançador e lança quatro projéteis. Usei um ponto de dano por projétil para preservar o dano máximo de cada salva e mantive o laser especial central independente.
+
+## 2026-12-11 — Segunda etapa do chefe final
+
+Mantive os leques de projéteis até a metade da vida do chefe. A segunda etapa começa com uma abertura de 0,9 s. Em seguida, cada ciclo tem 1,4 s de aviso com canhões se abrindo sob o casco, 1,6 s de feixes contínuos e 3,8 s de recuperação. O escudo bloqueia o tiro automático e o laser especial durante o aviso e a rajada. A recuperação devolve a oportunidade de atacar.
+
+Os três canhões alternam um leque aberto e duas inclinações laterais. Travei a nave durante o aviso e o disparo para que a linha mostrada indique a ameaça até o fim da rajada. A sobreposição contínua de leques novos e lasers deixaria menos espaço para ler as linhas num telefone, então apenas os projéteis que já estavam na arena continuam após a transição. Os tempos e ângulos podem mudar após testes em ritmo normal em aparelhos físicos.
+
+## 2026-12-11 — Prévia da nave e aparência do menu
+
+A ordenação pela profundidade média de cada triângulo deixava pedaços de placas e do casco visíveis fora de ordem quando o modelo girava. A prévia ampliada usa a mesma malha e iluminação com profundidade por pixel numa imagem de resolução limitada, desenhada a cerca de 30 quadros por segundo. A simulação e o desenho das malhas durante o voo seguem no fluxo existente. A prévia usa um espaço próprio no layout e cabe entre o título e os botões mesmo quando o menu precisa rolar.
+
+Usei os glifos de `fonte64.png` no título e de `fonte32.png` nos botões. Recriei o gradiente metálico, as bordas e o brilho ao tocar ou focar com componentes nativos e dimensões adequadas ao telefone. Os rótulos ficam disponíveis aos serviços de acessibilidade e o texto longo dos painéis continua com a fonte do sistema.
+
+## 2026-12-11 — Profundidade compartilhada em todas as malhas
+
+As capturas do S23+ nas fases 0, 4 e 7 mostram que as emendas e a sobreposição de faces também ocorrem em voo. Generalizei o renderizador da prévia e substituí a ordenação de triângulos por uma comparação de profundidade em cada pixel. Triângulos adjacentes compartilham uma tolerância de borda para evitar fendas.
+
+Em voo, as camadas de inimigos e de jogador usam duas amostras por unidade da arena em cada eixo e buffers reutilizados. Cada malha tem oclusão interna própria. Entre malhas, a composição segue a ordem de desenho da cena para preservar a sobreposição esperada em 2D e manter os efeitos nas camadas atuais. A cópia para o Canvas fica limitada à área ocupada. Essa abordagem reaproveita a projeção e a iluminação existentes. A medição em celular físico orientará a resolução do buffer ou uma migração para GPU se o custo em formações densas exigir.

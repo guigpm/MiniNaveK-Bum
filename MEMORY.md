@@ -130,3 +130,24 @@
 - Adicionei o Free Play ao menu inicial com seleção das fases 0 a 8 e invencibilidade opcional. O treino usa a nave da fase selecionada, segue para as fases seguintes e mostra a pontuação no jogo e no resultado. A campanha continua responsável pelo ranking e pelo Diário de viagem.
 - Centralizei a visibilidade antecipada em `FREE_PLAY_DURING_DEVELOPMENT` no `MainActivity`. Quando for desligada, o botão depende da conclusão da fase 8, consultada em `StoryProgress`.
 - Validei o APK assinado e testei no emulador a seleção de fase, a perda de vidas com e sem invencibilidade, a repetição, a continuidade entre fases e a separação do ranking e do diário. Conferi que a campanha continua liberando capítulos e recordes. Encerrei o emulador após o teste.
+
+### 2026-12-11 — Propulsão e disparos das MiniNaves
+
+- Marquei dois bocais de propulsão em cada OBJ. A MiniNave 1 usa um feixe de mineração central, longo e fino. A MiniNave 2 dispara um tiro de cada lado. A MiniNave 3 tem dois pontos de tiro por lançador e mantém seu laser especial central.
+- O gerador grava os pontos nos grupos `propulsao` e `disparo`. `ShipMesh.load()` lê as posições. `Flight.step()` projeta as saídas com a inclinação atual, e `FlightView` desenha os tiros e os jatos. O mapa técnico registra o fluxo.
+- Gerei e verifiquei a assinatura do APK de depuração. No Pixel 9 Pro XL, usei o prólogo e o Free Play nas fases 4 e 7 para conferir as salvas de 1, 2 e 4 tiros, as posições com a nave inclinada e os dois jatos nos níveis gráficos 0 e 100. O lint teve zero erros e seis avisos. Encerrei o emulador e confirmei a saída no ADB e no processo. A leitura dos tiros e o desempenho em aparelhos físicos seguem no TODO.
+
+### 2026-12-11 — Segunda etapa do chefe final
+
+- Adicionei a transição do chefe da fase 8 com 50% de vida. `Flight.moveFlagship()` aciona `FinalBossAttack`, que alterna leque aberto e rajadas inclinadas à esquerda e à direita. O escudo protege o chefe durante a abertura e o disparo dos canhões. A janela vulnerável dura 3,8 s.
+- Gerei e verifiquei a assinatura do APK de depuração. Validei no Pixel 9 Pro XL pelo Free Play da fase 8, com avanço controlado da simulação. Conferi leque inicial, bloqueio do escudo, avisos com efeitos a 0, canhões, feixes, colisão, recuperação e vitória. Removi o aplicativo temporário de validação e confirmei que o emulador saiu do ADB e encerrou o processo.
+
+### 2026-12-11 — Nave e identidade visual do menu
+
+- As capturas do S23+ mostraram linhas entre os triângulos e placas com oclusão incorreta. Corrigi a prévia do menu com profundidade por pixel e um espaço próprio entre título e botões. Reaproveitei as duas folhas de fonte do lançamento e recriei o acabamento dos botões com gradiente e estado pressionado.
+- Gerei o APK e conferi assinatura e lint. No emulador, validei o encaixe da nave, o teste de duas faces cruzadas, os rótulos com acentos, o estado pressionado, as configurações e a entrada no prólogo em 1080 × 2340 e 720 × 1280. Salvei a captura final em `.android-local/evidencias/menu/`. Encerrei o emulador e confirmei a saída no ADB e no processo. A confirmação visual no S23+ segue pendente.
+
+### 2026-12-11 — Profundidade das malhas durante o voo
+
+- As capturas do S23+ nas fases 0, 4 e 7 mostraram as mesmas diagonais e sobreposições na frota e nos asteroides. Reaproveitei o cálculo de profundidade do menu em todas as malhas. O Canvas recebe as camadas compostas de inimigos e jogador, com buffers reutilizados e desenho limitado à região ocupada.
+- Validei no emulador a profundidade de faces cruzadas, o preenchimento de arestas compartilhadas, a composição e a limpeza das camadas. Conferi as três MiniNaves, as dez malhas de inimigos e asteroides e os sete chefes, com uma captura da fase 7. O APK teve assinatura verificada, o lint passou e o emulador saiu do ADB e encerrou o processo. A leitura das malhas e o desempenho em ondas densas no S23+ ainda precisam de confirmação.
