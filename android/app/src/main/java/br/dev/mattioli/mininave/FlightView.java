@@ -152,7 +152,6 @@ final class FlightView extends View {
     private void startWarp() {
         scene = Scene.WARP;
         warp = 0;
-        audio.jump();
         invalidate();
     }
 

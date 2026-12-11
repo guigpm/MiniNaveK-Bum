@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
-"""Gera malhas OBJ editáveis, imagens estáticas de efeitos e áudio original."""
+"""Gera malhas OBJ editáveis, imagens estáticas de efeitos."""
 
-from math import cos, exp, pi, sin
+from math import cos, pi, sin
 from pathlib import Path
 from random import Random
 from struct import pack
-from wave import open as wave_open
 from zlib import compress, crc32
 
 MAIN = Path(__file__).resolve().parents[1] / "app/src/main"
 MODELS = MAIN / "assets/modelos"
 EFFECTS = MAIN / "assets/efeitos"
-AUDIO = MAIN / "res/raw"
 PALETTE = {
     "ambar": "ec8733", "painel": "ffc477", "titanio": "99aabd",
     "grafite": "334159", "vidro": "4775ad", "reator": "64def6",
@@ -192,38 +190,8 @@ def create_effects():
     png(EFFECTS / "propulsao-estatica.png", w, h, data)
 
 
-def create_audio():
-    rate = 22050
-    def write(name, length, sample):
-        data = bytearray()
-        for i in range(round(rate*length)):
-            value = max(-1, min(1, sample(i/rate)))
-            data.extend(pack("<h", round(value*32767)))
-        with wave_open(str(AUDIO / f"{name}.wav"), "wb") as out:
-            out.setparams((1, 2, rate, 0, "NONE", "not compressed"))
-            out.writeframes(data)
-
-    notes = (130.81,155.56,196,233.08,174.61,130.81,116.54,155.56)
-    for name, pulse in (("tema_menu", .5), ("tema_voo", .30)):
-        def music(t):
-            beat = int(t/pulse)
-            pos = t % pulse
-            note = notes[beat % 8]
-            attack = min(1, pos*52)
-            lead = .17*attack*exp(-3*pos)*(sin(2*pi*note*pos)+.24*sin(4*pi*note*pos))
-            bass = .105*sin(pi*notes[(beat//4*4) % 8]*t)* min(1, pos*33)*exp(-2*pos)
-            return lead+bass
-        write(name, 16*pulse, music)
-
-    rng = Random(24)
-    write("som_disparo", .13, lambda t: .35*exp(-27*t)*sin(2*pi*(830*t-1900*t*t)))
-    write("som_impacto", .24, lambda t: .48*exp(-18*t)*(rng.uniform(-1,1)+.23*sin(2*pi*73*t)))
-    write("som_salto", .64, lambda t: .40*sin(pi*t/.64)*sin(2*pi*(155*t+380*t*t)))
-
-
 if __name__ == "__main__":
-    for directory in (MODELS, EFFECTS, AUDIO):
+    for directory in (MODELS, EFFECTS):
         directory.mkdir(parents=True, exist_ok=True)
     create_fleet()
     create_effects()
-    create_audio()

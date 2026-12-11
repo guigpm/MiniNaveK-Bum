@@ -10,7 +10,6 @@ final class GameAudio {
     private final SoundPool sounds;
     private final int shot;
     private final int impact;
-    private final int jump;
     private MediaPlayer music;
     private int theme;
     private boolean active;
@@ -24,9 +23,8 @@ final class GameAudio {
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build();
         sounds = new SoundPool.Builder().setMaxStreams(4).setAudioAttributes(attributes).build();
-        shot = sounds.load(context, R.raw.som_disparo, 1);
-        impact = sounds.load(context, R.raw.som_impacto, 1);
-        jump = sounds.load(context, R.raw.som_salto, 1);
+        shot = sounds.load(context, R.raw.tiro, 1);
+        impact = sounds.load(context, R.raw.explode, 1);
     }
 
     void volumes(int musicPercent, int effectsPercent) {
@@ -36,7 +34,7 @@ final class GameAudio {
     }
 
     void playTheme(boolean flying) {
-        int track = flying ? R.raw.tema_voo : R.raw.tema_menu;
+        int track = flying ? R.raw.mjogo : R.raw.audiomenu;
         if (track == theme) return;
         theme = track;
         if (music != null) music.release();
@@ -61,7 +59,6 @@ final class GameAudio {
 
     void fire() { effect(shot, .22f); }
     void impact() { effect(impact, .55f); }
-    void jump() { effect(jump, .7f); }
 
     private void effect(int id, float gain) {
         if (!active || effectsVolume == 0) return;
