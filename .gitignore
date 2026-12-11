@@ -9,6 +9,7 @@
 /Original Mini Nave/codigo/Release/
 /Original Mini Nave/codigo/*.user
 /.android-local/
+/.idea/
 /android/.gradle/
 /android/.idea/
 /android/local.properties

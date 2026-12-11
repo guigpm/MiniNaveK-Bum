@@ -47,3 +47,9 @@ As duas fases reutilizam as formações especificadas nos FMPs. A fase 1 termina
 **Status:** adotado para teste.
 
 O menu inicial contém Jogar, Configurar e Sair. Música, efeitos sonoros e o orçamento de partículas são independentes e persistem entre sessões. Os temas e efeitos sintetizados dão uma referência funcional para os controles de volume. O nível gráfico zero usa imagens estáticas de estrelas, hiperespaço e propulsão. Os níveis 1 a 100 variam a quantidade de partículas até o limite definido. Reavaliar os limites depois de medir tempo de quadro em aparelhos mais lentos.
+
+## 2026-12-11 — Fontes do Android Studio Snap
+
+Limitei a busca de fontes apenas no atalho do Android Studio, usando `FONTCONFIG_FILE`. O log do IDE mostrou a interface bloqueada em `FontMgrKt._nDefault`, a mesma pilha descrita pela JetBrains para travamentos no carregamento de fontes no Linux. A configuração por aplicativo evita alterar o cache e as fontes usados pelas outras IDEs. Reavaliar a configuração se uma atualização do IDE ou a correção do cache padrão eliminar o travamento.
+
+Centralizei essa configuração em `~/.config/JetBrains/fontconfig/fonts.conf` para os quatro atalhos Snap da máquina. Cada atalho define `FONTCONFIG_FILE` para seu processo. Isso permite manter um arquivo e um cache compartilhados entre as IDEs, com alcance limitado aos atalhos configurados.

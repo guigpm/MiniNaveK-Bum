@@ -72,3 +72,15 @@
 ### 2026-12-11 — Registro da primeira versão das fases 1 e 2
 
 - Separei a entrega em um commit para o protótipo Android 0.2.0 e outro para a documentação geral. Conferi que os seis mapas FMP já estavam versionados e que o Git ignora o acervo, a instalação Windows, as configurações locais e o APK gerado.
+
+### 2026-12-11 — Abertura do projeto no Android Studio Snap
+
+- Identifiquei o bloqueio da interface do Android Studio 2026.2.3 em `org.jetbrains.skia.FontMgrKt._nDefault`. Configurei o atalho do Snap com um `FONTCONFIG_FILE` exclusivo e reproduzi a abertura de `android/` com essa seleção de fontes.
+- Corrigi o caminho do SDK para `/mnt/D_M2_2T/home/mattioli/Android/Sdk` e recoloquei o JDK 21 completo em `.android-local/jdk21/`. O IDE registrou o término bem-sucedido da sincronização do Gradle. Gerei o APK de depuração pelo Gradle em modo offline e verifiquei sua assinatura.
+- Comparei a pilha com os diagnósticos locais das outras IDEs JetBrains. Os travamentos registrados do PhpStorm têm pilhas diferentes. A hipótese de uma causa de fontes nas demais IDEs segue sem confirmação.
+
+### 2026-12-11 — Fontes compartilhadas entre IDEs
+
+- Configurei os atalhos Snap do Android Studio, PhpStorm, WebStorm e DataGrip para usar `~/.config/JetBrains/fontconfig/fonts.conf` e o cache `fontconfig-jetbrains`. Conferi os quatro arquivos de atalho e a resolução de fontes no Fontconfig. A abertura de projetos nas três IDEs adicionais ainda precisa ser testada.
+- Removi do menu o atalho `PHP Storm (Local)` após confirmar que o executável havia sido removido. Conferi que os quatro favoritos do Zorin usam os atalhos Snap atualizados.
+- Validei `:app:assembleDebug` em uma cópia limpa com o Gradle Wrapper 8.13 e o Android Gradle Plugin 8.13.2 e verifiquei a assinatura do APK. As opções de uma tentativa de migração, presentes no `android/gradle.properties` local, ficaram fora do commit porque o build funcionou sem elas.

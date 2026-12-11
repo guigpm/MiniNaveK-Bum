@@ -10,9 +10,9 @@ Em **Configurar**, ajuste separadamente a música, os efeitos sonoros e os efeit
 2. Use o JDK 21 para o Gradle e instale a plataforma Android 35 no SDK Manager. O JDK usado pelo IDE pode ser diferente do usado pelo Gradle.
 3. Selecione a configuração `app` e um telefone ou AVD. No emulador, teste a inclinação em **Extended controls → Virtual sensors → Device Pose**. Use **Recalibrar** antes de alterar a posição do aparelho virtual. [Guia dos controles do emulador](https://developer.android.com/studio/run/emulator-extended-controls)
 
-Nesta máquina, o arquivo local `android/local.properties` e o `ANDROID_HOME` do Android Studio Flatpak apontam para `/mnt/D_M2_2T/home/mattioli/Android/SDK`. O Flatpak tem acesso de leitura e escrita às pastas `/mnt/D_M2_2T/home/mattioli/Android` e `/mnt/D_M2_2T/_Projetos`, incluindo os projetos criados nessas pastas.
+Nesta máquina, `android/local.properties` usa `/home/mattioli/Android/Sdk`, que resolve para `/mnt/D_M2_2T/home/mattioli/Android/Sdk`. O Gradle do IDE usa o JDK 21 completo em `.android-local/jdk21/`, configurado em `android/.gradle/config.properties`. O repositório usa o Gradle Wrapper 8.13 e o Android Gradle Plugin 8.13.2.
 
-O atalho **Android Studio** do Flatpak usa uma configuração de fontes própria nesta máquina para contornar o travamento do IDE na abertura. Se o assistente inicial aparecer, selecione o caminho do SDK acima. [Diagnóstico da JetBrains](https://support.jetbrains.com/hc/en-us/articles/40160755645586-IDE-freezes-on-Linux-at-startup-or-on-opening-AI-Assistant-broken-fontconfig-cache)
+O atalho **Android Studio** do Snap usa `~/.config/JetBrains/fontconfig/fonts.conf`, o mesmo arquivo que os atalhos Snap do PhpStorm, WebStorm e DataGrip. A configuração limita a busca a fontes do sistema e usa um cache próprio para contornar o travamento na abertura de painéis. [Diagnóstico da JetBrains](https://support.jetbrains.com/hc/en-us/articles/40160755645586-IDE-freezes-on-Linux-at-startup-or-on-opening-AI-Assistant-broken-fontconfig-cache)
 
 ## Gerar o APK
 
