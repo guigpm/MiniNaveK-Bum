@@ -34,6 +34,8 @@ final class FlightView extends View {
     private static final int LIGHT = 0xfff2f5fb;
     private static final int ACCENT = 0xffffac65;
     private static final float WARP_SECONDS = 1.65f;
+    private static final int MESH_SAMPLES = 2;
+    private static final int PLAYER_LAYER_RADIUS = 32;
 
     private final TiltInput tilt;
     private final GameAudio audio;
@@ -44,7 +46,10 @@ final class FlightView extends View {
     private final ShipMesh[] ships = new ShipMesh[Flight.Ship.values().length];
     private final ShipMesh[] bosses = new ShipMesh[Flight.LAST_PHASE - 1];
     private final Map<Flight.Kind, ShipMesh> opponents = new EnumMap<>(Flight.Kind.class);
-    private final Bitmap[] playerShots = new Bitmap[Flight.Ship.values().length];
+    private final MeshLayer enemyLayer = new MeshLayer((int) Flight.WIDTH * MESH_SAMPLES,
+            (int) Flight.HEIGHT * MESH_SAMPLES);
+    private final MeshLayer playerLayer = new MeshLayer(2 * PLAYER_LAYER_RADIUS * MESH_SAMPLES,
+            2 * PLAYER_LAYER_RADIUS * MESH_SAMPLES);
     private final Bitmap meteorWall, staticStars, staticWarp, staticExhaust, beamHeads;
     private final Paint sprites = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -87,10 +92,13 @@ final class FlightView extends View {
         try {
             var assets = context.getAssets();
             var palette = ShipMesh.palette(assets);
+            List<List<Flight.Mount>> guns = new ArrayList<>();
             for (int i = 0; i < ships.length; i++) {
                 ships[i] = ShipMesh.load(assets, "mininave-" + (i + 1), palette);
-                String suffix = i == 0 ? "" : Integer.toString(i + 1);
-                playerShots[i] = legacyTransparency(bitmap("sprites/tiro_nave" + suffix + ".png"));
+                if (ships[i].thrusters.size() != 2 || ships[i].guns.size() != Flight.Ship.values()[i].gunCount) {
+                    throw new IOException("Pontos de propulsão ou disparo inválidos na MiniNave " + (i + 1));
+                }
+                guns.add(ships[i].guns);
             }
             for (Flight.Kind kind : Flight.Kind.values()) {
                 if (!kind.isBoss()) opponents.put(kind, ShipMesh.load(assets, kind.mesh, palette));
@@ -106,7 +114,7 @@ final class FlightView extends View {
             List<List<Flight.Spawn>> stages = new ArrayList<>();
             stages.add(StageMap.prologue());
             for (int phase = 1; phase <= Flight.LAST_PHASE; phase++) stages.add(loadStage(phase));
-            flight = new Flight(stages);
+            flight = new Flight(stages, guns);
         } catch (IOException error) {
             throw new IllegalStateException("Falha ao carregar os dados do voo.", error);
         }
@@ -184,6 +192,10 @@ final class FlightView extends View {
         stopTouch();
         audio.playTheme(false);
         invalidate();
+    }
+
+    ShipPreview menuPreview() {
+        return new ShipPreview(getContext(), ships[0]);
     }
 
     void startGame(int initialPhase, boolean invincible) {
@@ -290,12 +302,7 @@ final class FlightView extends View {
         canvas.clipRect(0, 0, Flight.WIDTH, Flight.HEIGHT);
         drawSpace(canvas);
         switch (scene) {
-            case MENU, OPTIONS -> {
-                if (scene == Scene.MENU) {
-                    ships[0].draw(canvas, 180, 258, 92, .65f * (float) Math.sin(clock * .8f),
-                            -.22f + .13f * (float) Math.sin(clock * .53f), -.42f);
-                }
-            }
+            case MENU, OPTIONS -> { }
             case WARP -> {
                 drawShip(canvas);
                 drawHud(canvas);
@@ -325,15 +332,35 @@ final class FlightView extends View {
 
     private void drawCombat(Canvas canvas) {
         float sun = sunX();
+        Flight.Enemy finalBoss = null;
+        enemyLayer.raster.clear();
         for (Flight.Enemy enemy : flight.enemies) {
             Flight.Kind kind = enemy.spawn.kind();
             float bearing = kind == Flight.Kind.METEOR ? flight.elapsed*.62f + enemy.spawn.sprite() : 0;
             float bank = kind == Flight.Kind.FLUX ? enemy.velocityX / 240 : 0;
             ShipMesh mesh = kind.isBoss() ? bosses[flight.phase - 2] : opponents.get(kind);
-            mesh.draw(canvas, enemy.x, enemy.y, kind.radius * 1.18f, bank, bearing, sun);
+            mesh.rasterize(enemyLayer.raster, enemy.x * MESH_SAMPLES, enemy.y * MESH_SAMPLES,
+                    kind.radius * 1.18f * MESH_SAMPLES, bank, bearing, sun);
+            if (flight.isFinalBoss(enemy)) finalBoss = enemy;
         }
-        Bitmap shot = playerShots[flight.ship().ordinal()];
-        for (Flight.Shot laser : flight.shots) image(canvas, shot, laser.x, laser.y, 16, 16);
+        enemyLayer.draw(canvas, 0, 0, 1f / MESH_SAMPLES);
+        if (finalBoss != null) drawFinalBoss(canvas, finalBoss);
+        Flight.Ship ship = flight.ship();
+        float length = ship.shotLength;
+        float radius = ship.shotRadius;
+        int glow = switch (ship) {
+            case HUMAN -> 0x9b6cdefe;
+            case HYBRID -> 0xc441e8a8;
+            case ALIEN -> 0xcbad87ff;
+        };
+        for (Flight.Shot shot : flight.shots) {
+            paint.setColor(glow);
+            canvas.drawRoundRect(shot.x - radius, shot.y - length, shot.x + radius, shot.y,
+                    radius, radius, paint);
+            paint.setColor(0xfff1fbff);
+            canvas.drawRoundRect(shot.x - .75f, shot.y - length + 1, shot.x + .75f, shot.y - 1,
+                    .75f, .75f, paint);
+        }
         for (Flight.Shot laser : flight.hostileShots) {
             if (flight.phase >= 7) {
                 paint.setColor(flight.phase == 7 ? 0xffb38bff : 0xffff6279);
@@ -347,6 +374,59 @@ final class FlightView extends View {
             paint.setColor(0xffffdac6);
             canvas.drawCircle(laser.x, laser.y+3, 2.1f, paint);
         }
+    }
+
+    private void drawFinalBoss(Canvas canvas, Flight.Enemy boss) {
+        FinalBossAttack attack = flight.finalBossAttack;
+        float health = boss.strength / (float) boss.maxStrength;
+        paint.setColor(0xd91a2030);
+        canvas.drawRoundRect(80, 60, 280, 66, 3, 3, paint);
+        paint.setColor(attack.shielded() ? 0xff89e8ff : 0xffe95e9e);
+        canvas.drawRect(80, 60, 80 + 200 * health, 66, paint);
+        paint.setColor(SURFACE);
+        canvas.drawRect(179, 60, 181, 66, paint);
+        if (!attack.shielded()) return;
+
+        paint.setColor(0x4188ddff);
+        canvas.drawOval(boss.x - 73, boss.y - 62, boss.x + 73, boss.y + 62, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(2);
+        paint.setColor(0xff83ddff);
+        canvas.drawOval(boss.x - 73, boss.y - 62, boss.x + 73, boss.y + 62, paint);
+        paint.setStyle(Paint.Style.FILL);
+
+        boolean charging = attack.beam() == Flight.Beam.CHARGING;
+        float extension = attack.extension();
+        for (FinalBossAttack.Cannon cannon : attack.cannons) {
+            float muzzleX = cannon.baseX() + (cannon.muzzleX() - cannon.baseX()) * extension;
+            float muzzleY = cannon.baseY() + (cannon.muzzleY() - cannon.baseY()) * extension;
+            if (charging) {
+                beamPaint.setColor(0xfff791b5);
+                beamPaint.setStrokeWidth(2);
+                beamPaint.setPathEffect(beamWarning);
+                drawCannonRay(canvas, cannon);
+                beamPaint.setPathEffect(null);
+            } else {
+                beamPaint.setColor(0x82ff497e);
+                beamPaint.setStrokeWidth(FinalBossAttack.BEAM_RADIUS * 2);
+                drawCannonRay(canvas, cannon);
+                beamPaint.setColor(0xffffd9ec);
+                beamPaint.setStrokeWidth(4);
+                drawCannonRay(canvas, cannon);
+            }
+            beamPaint.setColor(0xff171b2a);
+            beamPaint.setStrokeWidth(14);
+            canvas.drawLine(cannon.baseX(), cannon.baseY(), muzzleX, muzzleY, beamPaint);
+            beamPaint.setColor(0xffa36e9a);
+            beamPaint.setStrokeWidth(8);
+            canvas.drawLine(cannon.baseX(), cannon.baseY(), muzzleX, muzzleY, beamPaint);
+            paint.setColor(charging ? 0xffff9cc5 : 0xffffeff8);
+            canvas.drawCircle(muzzleX, muzzleY, 4, paint);
+        }
+    }
+
+    private void drawCannonRay(Canvas canvas, FinalBossAttack.Cannon cannon) {
+        canvas.drawLine(cannon.muzzleX(), cannon.muzzleY(), cannon.endX(), Flight.HEIGHT, beamPaint);
     }
 
     private void drawSpecials(Canvas canvas) {
@@ -435,19 +515,30 @@ final class FlightView extends View {
     private void drawShip(Canvas canvas) {
         if (flight.shield > 0 && (int) (flight.shield*12) % 2 == 0) return;
         float thrust = scene == Scene.WARP ? 51 : 32;
-        if (effects == 0) {
-            image(canvas, staticExhaust, flight.x, flight.y + 15 + thrust/2, 19, thrust);
-        } else {
-            int count = budget(18);
-            for (int i = 0; i < count; i++) {
-                float age = (clock*3.7f + i/18f) % 1;
-                paint.setColor(i % 2 == 0 ? ACCENT : 0xffffe3a3);
+        ShipMesh ship = ships[flight.ship().ordinal()];
+        playerLayer.raster.clear();
+        float center = PLAYER_LAYER_RADIUS * MESH_SAMPLES;
+        ship.rasterize(playerLayer.raster, center, center, Flight.SHIP_MESH_RADIUS * MESH_SAMPLES,
+                flight.shipBank(), 0, sunX());
+        playerLayer.draw(canvas, flight.x - PLAYER_LAYER_RADIUS, flight.y - PLAYER_LAYER_RADIUS,
+                1f / MESH_SAMPLES);
+        int count = Math.max(2, budget(18));
+        for (int side = 0; side < ship.thrusters.size(); side++) {
+            Flight.Mount nozzle = ship.thrusters.get(side);
+            float x = nozzle.screenX(flight);
+            float y = nozzle.screenY(flight);
+            if (effects == 0) {
+                image(canvas, staticExhaust, x, y + thrust/2, 11, thrust);
+                continue;
+            }
+            for (int i = side; i < count; i += 2) {
+                float age = (clock*3.7f + i/(float) count) % 1;
+                paint.setColor(i % 4 < 2 ? ACCENT : 0xffffe3a3);
                 paint.setAlpha((int) ((1-age) * 185));
-                float scatter = (i % 5-2)*age*4.4f - flight.bank*age*9;
-                canvas.drawCircle(flight.x+scatter, flight.y+12+age*thrust, 1+age*1.8f, paint);
+                float scatter = (i % 5-2)*age*2.4f - flight.bank*age*9;
+                canvas.drawCircle(x+scatter, y+age*thrust, 1+age*1.5f, paint);
             }
         }
-        ships[flight.ship().ordinal()].draw(canvas, flight.x, flight.y, 24, flight.bank * .6f, 0, sunX());
     }
 
     private int budget(int maximum) {

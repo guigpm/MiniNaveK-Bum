@@ -4,14 +4,17 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
+import android.graphics.Canvas;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.InputFilter;
 import android.text.InputType;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
@@ -27,7 +30,6 @@ import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
-import android.widget.Space;
 import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -47,6 +49,7 @@ public final class MainActivity extends Activity {
 
     private TiltInput tilt;
     private GameAudio audio;
+    private LegacyMenuFont menuFont, titleFont;
     private SharedPreferences preferences;
     private HighScores highScores;
     private StoryProgress storyProgress;
@@ -64,6 +67,8 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        menuFont = new LegacyMenuFont(getAssets(), 32);
+        titleFont = new LegacyMenuFont(getAssets(), 64);
         preferences = getSharedPreferences("voo", MODE_PRIVATE);
         highScores = new HighScores(getSharedPreferences("recordes", MODE_PRIVATE));
         storyProgress = new StoryProgress(getSharedPreferences("historia", MODE_PRIVATE));
@@ -224,12 +229,13 @@ public final class MainActivity extends Activity {
         scroll.setFillViewport(true);
         LinearLayout menu = column();
         menu.setPadding(dp(36), dp(37), dp(36), dp(24));
-        TextView title = label("MINI NAVE\nK-BUM", 46, LIGHT);
+        TextView title = label("", 49, LIGHT);
+        title.setText(titleFont.style("MINI NAVE\nK-BUM"));
         title.setGravity(Gravity.CENTER);
-        title.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-        title.setLetterSpacing(.075f);
+        title.setAutoSizeTextTypeUniformWithConfiguration(22, 49, 1, TypedValue.COMPLEX_UNIT_SP);
+        title.setMaxLines(2);
         menu.addView(title, new LinearLayout.LayoutParams(MATCH, WRAP));
-        menu.addView(new Space(this), new LinearLayout.LayoutParams(MATCH, 0, 1));
+        menu.addView(game.menuPreview(), new LinearLayout.LayoutParams(MATCH, dp(136), 1));
 
         addButton(menu, "Jogar", true, () -> startRun(false));
         if (FREE_PLAY_DURING_DEVELOPMENT || storyProgress.campaignCompleted()) {
@@ -557,19 +563,41 @@ public final class MainActivity extends Activity {
     }
 
     private Button button(String title, boolean primary, Runnable action) {
-        Button button = new Button(this);
+        boolean bitmapLabel = menuFont.supports(title);
+        Button button = new Button(this) {
+            @Override
+            protected void onDraw(Canvas canvas) {
+                super.onDraw(canvas);
+                if (bitmapLabel) {
+                    menuFont.drawCentered(canvas, title, getWidth() * .5f, getHeight() * .5f,
+                            Math.min(getTextSize(), getHeight() * .8f), getWidth() - getPaddingLeft() - getPaddingRight());
+                }
+            }
+        };
         button.setAllCaps(false);
-        button.setTypeface(Typeface.DEFAULT_BOLD);
         button.setText(title);
-        button.setTextSize(15);
-        button.setTextColor(primary ? 0xff281407 : LIGHT);
+        button.setTextColor(bitmapLabel ? 0x00000000 : LIGHT);
+        button.setMaxLines(1);
+        button.setTextSize(23);
         button.setMinimumHeight(0);
         button.setMinHeight(0);
         button.setPadding(dp(11), 0, dp(11), 0);
-        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x32ffffff),
-                surface(primary ? ACCENT : 0xec1b293f, primary ? ACCENT : 0xff40516c, 10), null));
+        StateListDrawable background = new StateListDrawable();
+        background.addState(new int[]{android.R.attr.state_pressed}, metalButton(primary, true));
+        background.addState(new int[]{android.R.attr.state_focused}, metalButton(primary, true));
+        background.addState(new int[]{}, metalButton(primary, false));
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x22ffffff), background, null));
         button.setOnClickListener(view -> action.run());
         return button;
+    }
+
+    private GradientDrawable metalButton(boolean primary, boolean active) {
+        int[] colors = active ? new int[]{0xff1b2029, 0xff56616f, 0xff10131a}
+                : new int[]{0xff11151b, 0xff303945, 0xff080a0f};
+        GradientDrawable shape = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colors);
+        shape.setCornerRadius(dp(9));
+        shape.setStroke(dp(1), primary ? ACCENT : active ? LIGHT : 0xff566373);
+        return shape;
     }
 
     private GradientDrawable surface(int color, int stroke, int radius) {

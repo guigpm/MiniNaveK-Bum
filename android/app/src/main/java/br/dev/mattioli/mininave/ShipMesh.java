@@ -1,17 +1,13 @@
 package br.dev.mattioli.mininave;
 
 import android.content.res.AssetManager;
-import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.Path;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,20 +18,18 @@ final class ShipMesh {
 
     private final float[][] points;
     private final Face[] faces;
+    final List<Flight.Mount> thrusters, guns;
     private final float[] px, py, depth;
-    private final int[] shades;
-    private final long[] visible;
-    private final Path outline = new Path();
-    private final Paint paint = new Paint();
 
-    private ShipMesh(List<float[]> vertices, List<Face> triangles) {
+    private ShipMesh(List<float[]> vertices, List<Face> triangles,
+                     List<Flight.Mount> thrusters, List<Flight.Mount> guns) {
         points = vertices.toArray(new float[0][]);
         faces = triangles.toArray(new Face[0]);
+        this.thrusters = thrusters;
+        this.guns = guns;
         px = new float[points.length];
         py = new float[points.length];
         depth = new float[points.length];
-        shades = new int[faces.length];
-        visible = new long[faces.length];
     }
 
     static Map<String, Integer> palette(AssetManager assets) throws IOException {
@@ -57,8 +51,11 @@ final class ShipMesh {
     static ShipMesh load(AssetManager assets, String file, Map<String, Integer> palette) throws IOException {
         List<float[]> vertices = new ArrayList<>();
         List<Face> triangles = new ArrayList<>();
+        List<Flight.Mount> thrusters = new ArrayList<>();
+        List<Flight.Mount> guns = new ArrayList<>();
         try (BufferedReader reader = reader(assets, file + ".obj")) {
             int color = Color.WHITE;
+            String group = "";
             String line;
             while ((line = reader.readLine()) != null) {
                 String[] token = line.split("\\s+");
@@ -66,6 +63,13 @@ final class ShipMesh {
                     case "v" -> vertices.add(new float[]{Float.parseFloat(token[1]),
                             Float.parseFloat(token[2]), Float.parseFloat(token[3])});
                     case "usemtl" -> color = palette.getOrDefault(token[1], Color.WHITE);
+                    case "g" -> group = token[1];
+                    case "p" -> {
+                        float[] point = vertices.get(Integer.parseInt(token[1]) - 1);
+                        var mount = new Flight.Mount(point[0], point[1], point[2]);
+                        if (group.equals("propulsao")) thrusters.add(mount);
+                        if (group.equals("disparo")) guns.add(mount);
+                    }
                     case "f" -> {
                         int a = Integer.parseInt(token[1]) - 1;
                         int b = Integer.parseInt(token[2]) - 1;
@@ -75,7 +79,7 @@ final class ShipMesh {
                 }
             }
         }
-        return new ShipMesh(vertices, triangles);
+        return new ShipMesh(vertices, triangles, thrusters, guns);
     }
 
     private static BufferedReader reader(AssetManager assets, String file) throws IOException {
@@ -95,7 +99,7 @@ final class ShipMesh {
         return new Face(a, b, c, color, nx/length, ny/length, nz/length);
     }
 
-    void draw(Canvas canvas, float x, float y, float radius, float bank, float bearing, float sunX) {
+    void rasterize(MeshRaster raster, float x, float y, float radius, float bank, float bearing, float sunX) {
         float cb = (float) Math.cos(bank), sb = (float) Math.sin(bank);
         float ch = (float) Math.cos(bearing), sh = (float) Math.sin(bearing);
         for (int i = 0; i < points.length; i++) {
@@ -106,31 +110,17 @@ final class ShipMesh {
             py[i] = y + (wy*.94f-bz*.34f)*radius;
             depth[i] = wy*.34f+bz*.94f;
         }
-        int count = 0;
-        for (int i = 0; i < faces.length; i++) {
-            Face f = faces[i];
+        if (!raster.startMesh(px, py)) return;
+        for (Face f : faces) {
             float bx = f.nx*cb+f.nz*sb, bz = f.nz*cb-f.nx*sb;
             float wy = bx*sh+f.ny*ch;
             if (wy*.34f+bz*.94f <= 0) continue;
             float wx = bx*ch-f.ny*sh;
             float sun = Math.max(0, wx*sunX-wy*.38f+bz*.76f);
             float light = .48f + .61f * sun;
-            shades[i] = Color.rgb(shade(Color.red(f.color), light),
+            int color = Color.rgb(shade(Color.red(f.color), light),
                     shade(Color.green(f.color), light), shade(Color.blue(f.color), light));
-            int distance = Math.round((depth[f.a]+depth[f.b]+depth[f.c])*65536);
-            visible[count++] = ((long) distance << 32) | i;
-        }
-        Arrays.sort(visible, 0, count);
-        for (int i = 0; i < count; i++) {
-            int index = (int) visible[i];
-            Face f = faces[index];
-            paint.setColor(shades[index]);
-            outline.rewind();
-            outline.moveTo(px[f.a], py[f.a]);
-            outline.lineTo(px[f.b], py[f.b]);
-            outline.lineTo(px[f.c], py[f.c]);
-            outline.close();
-            canvas.drawPath(outline, paint);
+            raster.triangle(px, py, depth, f.a, f.b, f.c, color);
         }
     }
 

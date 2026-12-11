@@ -26,6 +26,10 @@ class Mesh:
         self.name = name
         self.vertices = []
         self.faces = []
+        self.mounts = []
+
+    def mount(self, group, x, y, z):
+        self.mounts.append((group, (x, y, z)))
 
     def solid(self, label, outline, bottom, top, material, cap=None, bevel=.13):
         # O contorno é anti-horário no plano XY. Os anéis fecham a peça em Z.
@@ -52,6 +56,7 @@ class Mesh:
     def write(self):
         lines = ["# Mini Nave K-Bum | geometria original do remake", "mtllib frota.mtl", f"o {self.name}"]
         lines += [f"v {x:.4f} {y:.4f} {z:.4f}" for x, y, z in self.vertices]
+        lines += [f"v {x:.4f} {y:.4f} {z:.4f}" for _, (x, y, z) in self.mounts]
         group, current = None, None
         for label, material, indexes in self.faces:
             if label != group:
@@ -63,6 +68,8 @@ class Mesh:
             triangles = ([(indexes[0], indexes[1], indexes[2]), (indexes[0], indexes[2], indexes[3])]
                          if len(indexes) == 4 else self.triangulate(indexes))
             lines += [f"f {a} {b} {c}" for a, b, c in triangles]
+        for index, (group, _) in enumerate(self.mounts, len(self.vertices) + 1):
+            lines += [f"g {group}", f"p {index}"]
         (MODELS / f"{self.name}.obj").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     def triangulate(self, indexes):
@@ -109,10 +116,12 @@ def create_fleet():
         player.solid(f"placa_{tag}", mirrored([(.37,-.24),(.65,-.26),(.82,.02),
                      (.78,.35),(.52,.50),(.35,.36)], side), .19, .28, "ambar", "painel")
         player.disc(f"exaustor_{tag}", side*.32, .61, .116, .14, .02, .22, "grafite", "reator", 7)
+        player.mount("propulsao", side*.32, .61, .22)
     player.solid("fuselagem", [(0,-.91),(.32,-.55),(.37,.23),(.20,.66),(-.20,.66),
                  (-.37,.23),(-.32,-.55)], 0, .40, "ambar", "painel")
     player.solid("cabine", [(0,-.57),(.145,-.29),(.14,.14),(-.14,.14),(-.145,-.29)],
                  .37, .53, "grafite", "vidro")
+    player.mount("disparo", 0, -.91, .40)
 
     flux = Mesh("flux")
     flux.disc("anel", 0, 0, .98, .57, -.09, .19, "flux", "lima", 14)
@@ -168,11 +177,16 @@ def create_later_fleet():
         hybrid.solid(f"liga_{tag}", mirrored([(.35,-.52),(.59,-.70),(.76,-.38),(.74,.17),(.59,.43),(.40,.29)], side),
                      .18, .37, "asa", "turquesa")
         hybrid.disc(f"motor_{tag}", .43*side, .51, .15, .22, .14, .33, "grafite", "reator", 8)
+        hybrid.mount("propulsao", .43*side, .51, .33)
+        hybrid.mount("disparo", .59*side, -.70, .37)
         alien.solid(f"delta_{tag}", mirrored([(.13,-.68),(.80,.13),(1,.42),(.61,.74),(.27,.59)], side),
                     0, .29, "bronze", "ambar")
-        alien.solid(f"lançador_{tag}", mirrored([(.17,-1),(.31,-.91),(.47,.05),(.39,.31),(.22,.09)], side),
+        alien.solid(f"lançador_{tag}", mirrored([(.14,-1),(.36,-.96),(.47,.05),(.39,.31),(.22,.09)], side),
                     .19, .42, "grafite", "turquesa")
         alien.disc(f"propulsor_{tag}", .48*side, .46, .14, .21, .26, .42, "grafite", "reator", 8)
+        alien.mount("propulsao", .48*side, .46, .42)
+        alien.mount("disparo", .17*side, -.97, .42)
+        alien.mount("disparo", .33*side, -.94, .42)
     hybrid.solid("fuselagem", [(0,-.99),(.27,-.46),(.31,.39),(.14,.65),(-.14,.65),(-.31,.39),(-.27,-.46)],
                  .02, .44, "ambar", "painel")
     hybrid.disc("cabine", 0, -.25, .14, .25, .42, .54, "vidro", "cupula")

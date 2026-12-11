@@ -7,8 +7,12 @@ def prototypeAssets = layout.buildDirectory.dir('generated/prototypeAssets')
 def copyPrototypeAssets = tasks.register('copyPrototypeAssets', Sync) {
     into(prototypeAssets)
     from(legacy.dir('graficos')) {
-        include 'tiro_nave.png', 'tiro_nave2.png', 'tiro_nave3.png', 'meteoro1.png'
+        include 'meteoro1.png'
         into 'sprites'
+    }
+    from(legacy.dir('graficos')) {
+        include 'fonte32.png', 'fonte64.png'
+        into 'fontes'
     }
     (1..8).each { phase ->
         from(legacy.dir("Fases/Fase${phase}")) {
