@@ -186,8 +186,8 @@ final class FlightView extends View {
         invalidate();
     }
 
-    void startGame() {
-        flight.reset();
+    void startGame(int initialPhase, boolean invincible) {
+        flight.reset(initialPhase, invincible);
         audio.playTheme(true);
         startWarp();
     }
@@ -204,8 +204,9 @@ final class FlightView extends View {
         return scene == Scene.RESULT;
     }
 
-    int resultTitle() {
-        return flight.result == Flight.Result.CLEARED ? R.string.campaign_cleared : R.string.game_over;
+    int resultTitle(boolean freePlay) {
+        if (flight.result != Flight.Result.CLEARED) return R.string.game_over;
+        return freePlay ? R.string.free_play_complete : R.string.campaign_cleared;
     }
 
     int score() {

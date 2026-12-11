@@ -33,6 +33,10 @@ final class StoryProgress {
         return chapter.phase <= preferences.getInt(LAST_COMPLETED, -1);
     }
 
+    boolean campaignCompleted() {
+        return preferences.getInt(LAST_COMPLETED, -1) >= Flight.LAST_PHASE;
+    }
+
     boolean complete(int phase) {
         if (phase <= preferences.getInt(LAST_COMPLETED, -1)) return false;
         preferences.edit().putInt(LAST_COMPLETED, phase).apply();

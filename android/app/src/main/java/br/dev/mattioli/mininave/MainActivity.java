@@ -17,6 +17,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -26,6 +27,9 @@ import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
+import android.widget.Space;
+import android.widget.Spinner;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -37,8 +41,9 @@ public final class MainActivity extends Activity {
     private static final int ACCENT = 0xffffac65;
     private static final int MATCH = -1;
     private static final int WRAP = -2;
+    private static final boolean FREE_PLAY_DURING_DEVELOPMENT = true;
 
-    private enum Page { MENU, OPTIONS, GAME, PAUSED, PAUSE_OPTIONS, RESULT, RECORDS, STORY }
+    private enum Page { MENU, OPTIONS, FREE_PLAY, GAME, PAUSED, PAUSE_OPTIONS, RESULT, RECORDS, STORY }
 
     private TiltInput tilt;
     private GameAudio audio;
@@ -51,6 +56,9 @@ public final class MainActivity extends Activity {
     private ImageButton pauseButton;
     private Page page;
     private ControlMode controls;
+    private boolean freePlay;
+    private int freePlayPhase;
+    private boolean freePlayInvincible;
     private int music, effects, particles;
 
     @Override
@@ -127,7 +135,7 @@ public final class MainActivity extends Activity {
             case GAME -> pauseFlight();
             case PAUSED -> continueFlight();
             case PAUSE_OPTIONS -> show(Page.PAUSED);
-            case OPTIONS, RESULT, RECORDS -> show(Page.MENU);
+            case OPTIONS, FREE_PLAY, RESULT, RECORDS -> show(Page.MENU);
             case STORY -> leaveStory();
         }
     }
@@ -151,6 +159,10 @@ public final class MainActivity extends Activity {
                 game.showMenu(true);
                 showOptions(Page.MENU);
             }
+            case FREE_PLAY -> {
+                game.showMenu(true);
+                showFreePlay();
+            }
             case GAME -> {
                 showPauseButton();
                 showLaserButton();
@@ -169,8 +181,9 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private void play() {
-        game.startGame();
+    private void startRun(boolean freePlay) {
+        this.freePlay = freePlay;
+        game.startGame(freePlay ? freePlayPhase : 0, freePlay && freePlayInvincible);
         continueFlight();
     }
 
@@ -207,23 +220,63 @@ public final class MainActivity extends Activity {
     }
 
     private void showMainMenu() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        LinearLayout menu = column();
+        menu.setPadding(dp(36), dp(37), dp(36), dp(24));
         TextView title = label("MINI NAVE\nK-BUM", 46, LIGHT);
         title.setGravity(Gravity.CENTER);
         title.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
         title.setLetterSpacing(.075f);
-        FrameLayout.LayoutParams headline = new FrameLayout.LayoutParams(MATCH, WRAP, Gravity.TOP);
-        headline.topMargin = dp(37);
-        overlay.addView(title, headline);
+        menu.addView(title, new LinearLayout.LayoutParams(MATCH, WRAP));
+        menu.addView(new Space(this), new LinearLayout.LayoutParams(MATCH, 0, 1));
 
-        LinearLayout actions = column();
-        addButton(actions, "Jogar", true, this::play);
-        addButton(actions, getString(R.string.high_scores), false, () -> show(Page.RECORDS));
-        addButton(actions, getString(R.string.story_title), false, () -> show(Page.STORY));
-        addButton(actions, getString(R.string.configure), false, () -> show(Page.OPTIONS));
-        addButton(actions, "Sair", false, this::finish);
-        FrameLayout.LayoutParams bottom = new FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM);
-        bottom.setMargins(dp(36), 0, dp(36), dp(24));
-        overlay.addView(actions, bottom);
+        addButton(menu, "Jogar", true, () -> startRun(false));
+        if (FREE_PLAY_DURING_DEVELOPMENT || storyProgress.campaignCompleted()) {
+            addButton(menu, getString(R.string.free_play), false, () -> show(Page.FREE_PLAY));
+        }
+        addButton(menu, getString(R.string.high_scores), false, () -> show(Page.RECORDS));
+        addButton(menu, getString(R.string.story_title), false, () -> show(Page.STORY));
+        addButton(menu, getString(R.string.configure), false, () -> show(Page.OPTIONS));
+        addButton(menu, "Sair", false, this::finish);
+        scroll.addView(menu, new ScrollView.LayoutParams(MATCH, WRAP));
+        overlay.addView(scroll, new FrameLayout.LayoutParams(MATCH, MATCH));
+    }
+
+    private void showFreePlay() {
+        LinearLayout panel = showGamePanel(getString(R.string.free_play));
+        panel.addView(label(getString(R.string.free_play_hint), 14, MUTED));
+
+        TextView phaseLabel = label(getString(R.string.free_play_initial_phase), 15, LIGHT);
+        LinearLayout.LayoutParams heading = new LinearLayout.LayoutParams(MATCH, WRAP);
+        heading.topMargin = dp(18);
+        panel.addView(phaseLabel, heading);
+
+        String[] phases = new String[Flight.LAST_PHASE + 1];
+        phases[0] = getString(R.string.free_play_prologue);
+        for (int phase = 1; phase <= Flight.LAST_PHASE; phase++) {
+            phases[phase] = getString(R.string.free_play_phase, phase);
+        }
+        Spinner phaseSelector = new Spinner(this);
+        phaseSelector.setId(View.generateViewId());
+        phaseLabel.setLabelFor(phaseSelector.getId());
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, phases);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        phaseSelector.setAdapter(adapter);
+        phaseSelector.setSelection(freePlayPhase);
+        panel.addView(phaseSelector, new LinearLayout.LayoutParams(MATCH, dp(48)));
+
+        Switch invincible = new Switch(this);
+        invincible.setText(R.string.free_play_invincible);
+        invincible.setTextColor(LIGHT);
+        invincible.setChecked(freePlayInvincible);
+        panel.addView(invincible, new LinearLayout.LayoutParams(MATCH, dp(50)));
+        addButton(panel, getString(R.string.free_play_start), true, () -> {
+            freePlayPhase = phaseSelector.getSelectedItemPosition();
+            freePlayInvincible = invincible.isChecked();
+            startRun(true);
+        });
+        addButton(panel, getString(R.string.go_back), false, () -> show(Page.MENU));
     }
 
     private void showOptions(Page returnPage) {
@@ -372,11 +425,11 @@ public final class MainActivity extends Activity {
     }
 
     private void showResultMenu() {
-        LinearLayout panel = showGamePanel(getString(game.resultTitle()));
+        LinearLayout panel = showGamePanel(getString(game.resultTitle(freePlay)));
         int score = game.score();
         panel.addView(label(getResources().getQuantityString(R.plurals.score_total, score, score), 18, ACCENT));
-        if (highScores.qualifies(score)) addRecordEntry(panel, score);
-        addButton(panel, getString(R.string.play_again), true, this::play);
+        if (!freePlay && highScores.qualifies(score)) addRecordEntry(panel, score);
+        addButton(panel, getString(R.string.play_again), true, () -> startRun(freePlay));
         addButton(panel, "Menu", false, () -> show(Page.MENU));
     }
 
@@ -459,7 +512,7 @@ public final class MainActivity extends Activity {
     }
 
     private void unlockStory(int phase) {
-        if (storyProgress.complete(phase)) {
+        if (!freePlay && storyProgress.complete(phase)) {
             Toast.makeText(this, R.string.story_unlocked, Toast.LENGTH_SHORT).show();
         }
     }

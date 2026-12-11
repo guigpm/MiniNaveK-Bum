@@ -7,6 +7,14 @@
     <string name="leave_match">Sair da partida</string>
     <string name="resume_calibration">Segure o celular na posição de jogo ao continuar.</string>
     <string name="campaign_cleared">Campanha concluída</string>
+    <string name="free_play">Free Play</string>
+    <string name="free_play_hint">Recordes e Diário de viagem são reservados à campanha.</string>
+    <string name="free_play_initial_phase">Fase inicial</string>
+    <string name="free_play_prologue">Fase 0 · Prólogo</string>
+    <string name="free_play_phase">Fase %1$d</string>
+    <string name="free_play_invincible">Modo invencível</string>
+    <string name="free_play_start">Iniciar Free Play</string>
+    <string name="free_play_complete">Free Play concluído</string>
     <string name="ship_upgrade">Pronta para o voo · MiniNave %1$d</string>
     <string name="reset_progress">Reiniciar diário e recordes</string>
     <string name="reset_progress_message">O Diário de viagem voltará à introdução, e os recordes pessoais serão substituídos pelos seis recordes originais.</string>

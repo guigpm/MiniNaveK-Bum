@@ -118,16 +118,21 @@ final class Flight {
     int laserUses;
     float laserCharge, laserBurst;
     private float laserTick;
+    private boolean invincible;
 
     Flight(List<List<Spawn>> spawns) {
         stages = new ArrayList<>(spawns);
         for (List<Spawn> stage : stages) stage.sort(Comparator.comparingDouble(Spawn::time));
-        reset();
+        reset(0, false);
     }
 
-    void reset() {
-        phase = 0;
-        lives = Ship.HUMAN.lives;
+    void reset(int initialPhase, boolean invincible) {
+        if (initialPhase < 0 || initialPhase >= stages.size()) {
+            throw new IllegalArgumentException("Fase inicial inválida: " + initialPhase);
+        }
+        phase = initialPhase;
+        this.invincible = invincible;
+        lives = ship().lives;
         points = 0;
         shotsFired = impacts = 0;
         startPhase();
@@ -450,7 +455,7 @@ final class Flight {
     }
 
     private void damage() {
-        if (lives == 0) return;
+        if (invincible || lives == 0) return;
         lives--;
         impacts++;
         shield = 1.25f;
