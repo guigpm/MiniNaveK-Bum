@@ -10,7 +10,7 @@ O remake tem como alvo dispositivos móveis e conta com um primeiro protótipo A
 | [MEMORY.md](MEMORY.md) | Estado confirmado, decisões e verificações anteriores. |
 | [TODO.md](TODO.md) | Levantamento do original e decisões pendentes sobre o remake. |
 | [Protótipo Android](android/README.md) | Abertura no Android Studio, emulador, controles e geração do APK. |
-| [Mapa do Android](android/MAP.md) | Entrada do aplicativo, pilotagem, áudio original, simulação, FMPs, renderização e build. |
+| [Mapa do Android](android/MAP.md) | Entrada do aplicativo, pausa, história, recordes, pilotagem, áudio, simulação, FMPs, renderização e build. |
 | [Decisões do Android](android/DECISOES.md) | Motivos da escolha de Java, Canvas e Gradle e critérios para revisão. |
 | [Modelos 3D](android/MODELOS.md) | Malhas editáveis e referências da frota das fases 1 e 2. |
 | [Progresso do remake](PROGRESSO.md) | Entregas, validações e instruções para retomar a frente atual. |
@@ -25,6 +25,6 @@ O acervo bruto fica em `OLD - Mini Nave/`, ignorado pelo Git. O ponto de entrada
 
 | Frente do remake | Onde estudar o original |
 | --- | --- |
-| Progressão e troca de nave | O `main` em [main_K-Bum.cpp](Original%20Mini%20Nave/codigo/main_K-Bum.cpp) organiza a campanha nos grupos 1–3, 4–6 e 7–8. O primeiro grupo orienta o trecho no Sistema Solar e a transição após a fase 3. |
+| Progressão e troca de nave | O `main` em [main_K-Bum.cpp](Original%20Mini%20Nave/codigo/main_K-Bum.cpp) troca para a MiniNave 2 depois da fase 3 e para a MiniNave 3 depois da fase 6. A primeira troca marca a saída do Sistema Solar no remake. Os [rascunhos do diário](android/DECISOES.md#2026-12-11--diário-de-bordo-nas-trocas-de-nave) orientam os futuros capítulos dessas transições. |
 | Nave e campo de estrelas | Em [main_K-Bum.cpp](Original%20Mini%20Nave/codigo/main_K-Bum.cpp), os loops de fase controlam movimento e desenho da nave, e `KBUM_AtualizaEstrelas` e `KBUM_DesenhaEstrelas` tratam do campo estelar. Consulte a [direção visual](README.md#direção-visual) para iluminação, inclinação e partículas propostas. |
 | Telas e leitura da partida | O [mapa técnico do original](Original%20Mini%20Nave/MAP.md) aponta a configuração de 1024 × 768, os menus e o HUD. Esses pontos servem de referência ao adaptar enquadramento e interface para telas móveis. |

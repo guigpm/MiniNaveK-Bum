@@ -92,3 +92,22 @@
 - Verifiquei lint, assinatura e, por teste instrumentado no Pixel 9 Pro XL virtual, as preferências, o joystick, as zonas de toque, a ativação e a recalibração dos sensores, a troca das faixas e a reprodução dos efeitos. A avaliação da pilotagem e dos volumes em aparelhos físicos ficou no [TODO.md](TODO.md).
 - Confirmei que a música ouvida no desktop vinha do Mini Nave que ficou em primeiro plano no Android virtual após o teste. Ao voltar para a tela inicial do emulador, o Android registrou o player em estado pausado. Encerrei a instância do jogo e confirmei que a reprodução parou.
 - Registrei em `AGENTS.md` e `CONTEXT.md` que o emulador usado nas validações deve ser encerrado após o último teste. Na conferência posterior, o ADB já estava sem dispositivos conectados.
+
+### 2026-12-11 — Pausa no HUD, hiperespaço, recordes e história
+
+- Coloquei a engrenagem junto às vidas e retirei a barra inferior do voo. O painel de pausa congela o salto ou a partida, abre as configurações, retoma a cena e permite sair para o menu. A pilotagem selecionada é aplicada ao retomar.
+- Restaurei o efeito `troca.wav` da rotina histórica `trocaFase()`. O recurso no APK coincide por SHA-256 com o instalador. O som usa o volume de efeitos e acompanha a pausa e a retomada.
+- Recuperei os seis nomes e pontuações iniciais de `RECP.KBUM`, `REC.REC` e `RECN.KBUM`, conferidos com o inventário do instalador. O ranking do Android salva até seis resultados no aparelho. Acrescentei a leitura opcional da História ao menu inicial.
+- Validei build, lint e assinatura. No emulador, conferi o toque na engrenagem, o congelamento e a retomada da cena e do áudio, a mudança de controle em pausa, o efeito nos dois saltos e a saída. Testei a História, as seis entradas originais, o limite de nome, os empates e a persistência do recorde após reabrir o app. Encerrei o emulador depois da validação.
+
+### 2026-12-11 — Prólogo e desbloqueios da história
+
+- Reescrevi a motivação da tripulação e implementei a fase 0 com 22 asteroides. Reaproveitei a simulação e preservei as 138 e 210 posições originais carregadas dos FMPs das fases 1 e 2. A travessia simulada levou cerca de 21 segundos. Desviando das rochas que cruzam o corredor, foi possível chegar à fase 1 com três vidas.
+- Dividi a história em uma introdução e três capítulos, salvos por conclusão de fase em `StoryProgress`. Derrotas e replays não adiantam nem apagam desbloqueios. O menu História exibe apenas os capítulos liberados.
+- Adicionei a transmissão do primeiro chefe em `FlightView` e um intervalo de entrada sem combate em `Flight`. Verifiquei em simulação que a fala termina antes do ataque e, por teste no emulador, que pode ser pausada e que o capítulo da fase 2 só aparece após vencer. Também verifiquei a persistência dos capítulos ao reabrir o app e encerrei o emulador após os testes.
+
+### 2026-12-11 — Planejamento do diário de bordo
+
+- Confirmei no `main` original que a MiniNave 2 entra após a fase 3 e a MiniNave 3 após a fase 6. Registrei nas [decisões do Android](android/DECISOES.md#2026-12-11--diário-de-bordo-nas-trocas-de-nave) os dois capítulos planejados. O primeiro conta a adaptação de peças inimigas ao casco humano. O segundo descreve o domínio de materiais e sistemas alienígenas e a transformação da própria identidade da nave.
+- Combinei que as entradas serão narradas em primeira pessoa por alguém da tripulação e preservam a leitura opcional e o desbloqueio por conclusão. Registrei a implementação das duas transições no TODO.
+- Renomeei o item **História**, o título do catálogo e o aviso de desbloqueio para **Diário de viagem**. Conferi os textos no APK assinado.

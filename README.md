@@ -8,6 +8,7 @@ Remake mobile de um jogo criado na faculdade. As fontes recuperadas usam C++, SD
 - Manter a jogabilidade em 2D e usar elementos 3D para dar volume à nave, com inclinação nas manobras laterais e sombras coerentes com a iluminação.
 - Fazer uma apresentação mais limpa, com leitura clara da nave e dos elementos da partida em diferentes resoluções e proporções de tela.
 - Usar o fundo, a iluminação e as trocas de nave para tornar a progressão da campanha visível.
+- Contar as futuras trocas de nave em um diário de bordo da tripulação, com entradas desbloqueadas ao concluir as fases correspondentes.
 
 ## Direção visual
 
@@ -19,17 +20,13 @@ Partículas representam a propulsão da nave e as estrelas ao fundo. O paralaxe 
 
 Recuperamos o Mini Nave K-Bum 1.0 a partir do instalador de 2010 e organizamos o material de estudo em [Original Mini Nave](Original%20Mini%20Nave/README.md). A referência histórica também tem um [build Win32 recompilado](Original%20Mini%20Nave/README.md#recompilar-para-windows-x86) para testes no Proton Experimental.
 
-O [protótipo Android](android/README.md) cobre as fases 1 e 2, com pilotagem por joystick, toque ou sensores, tiro automático, menus e uma abertura em hiperespaço. As músicas de menu e voo e os efeitos de tiro e explosão vêm do lançamento 1.0. Os mapas vêm do original e a [frota do remake](android/MODELOS.md) usa malhas 3D editáveis. Java e Canvas continuam como base desta etapa. O [progresso](PROGRESSO.md) e as [pendências](TODO.md) registram a retomada.
+O [protótipo Android](android/README.md) cobre o prólogo de asteroides (fase 0) e as fases 1 e 2, com pilotagem por joystick, toque ou sensores, tiro automático e pausa com acesso às configurações durante o voo. O menu inicial dá acesso aos seis recordes e ao **Diário de viagem**, que ganha capítulos conforme as fases são concluídas. As músicas de menu e voo e os efeitos de tiro, explosão e hiperespaço vêm do lançamento 1.0. Os mapas das fases 1 e 2 vêm do original e a [frota do remake](android/MODELOS.md) usa malhas 3D editáveis. Java e Canvas continuam como base desta etapa. O [progresso](PROGRESSO.md) e as [pendências](TODO.md) registram a retomada.
 
 ## História
 
-Após discussões por interesses militares, Estados Unidos, Rússia, Alemanha e China começam uma nova guerra. Insatisfeitos com os resultados e querendo a destruição total de seus inimigos, lançam bombas nucleares, e o planeta Terra é dizimado do sistema solar conhecido por nós.
+A MiniNave K-Bum foi construída para estudar o Sistema Solar. Tinha painéis para recarregar as baterias com luz solar, um laboratório e espaço para uma pequena tripulação. Quando a guerra chegou às plataformas em órbita, a equipe abandonou a missão de pesquisa e usou a nave para resgatar quem conseguiu alcançar a estação de lançamento.
 
-Antes da ascensão da guerra, um grupo de grandes pensadores (cientistas, físicos e filósofos) prevê o que está por vir. O grupo constrói uma nave capaz de funcionar com poucos recursos e de converter raios ultravioleta em combustível. A nave seria a escapatória do grupo antes da destruição do planeta.
-
-Alguns anos depois da destruição da Terra, os poucos sobreviventes humanos entram em contato com espécies extraterrestres até então desconhecidas. Os extraterrestres consideram os humanos hostis, inclusive por terem destruído seu próprio planeta por interesses de seus líderes. Assim nasce uma nova guerra, conhecida como K-Bum.
-
-Agora, manter-se vivo torna-se prioridade…
+Da Terra vieram pedidos de socorro cada vez mais espaçados. O último era uma lista de pessoas que ainda esperavam por resgate. Ao voltar a antena para lá, a tripulação recebeu apenas ruído. Restava pouca água, e o reservatório do motor não sustentaria uma busca sem destino. A equipe apontou a nave para o último depósito de gelo marcado nas cartas de navegação.
 
 ## Referências
 

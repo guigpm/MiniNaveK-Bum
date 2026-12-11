@@ -16,3 +16,14 @@
 - Restaurei as músicas originais de menu e voo e os efeitos de tiro e explosão. Mantive os níveis de volume independentes.
 - Adicionei Joystick flutuante como padrão, Touch com quatro zonas e Sensores com recalibração. O modo escolhido é salvo em Configurar.
 - No emulador Pixel 9 Pro XL, verifiquei as preferências, a origem e a liberação do joystick, as quatro direções do Touch, a ativação e a recalibração de Sensores e a reprodução dos quatro recursos de áudio. Falta testar a ergonomia e os sensores em um celular físico.
+
+## 2026-12-11 — Pausa, hiperespaço e menu inicial
+
+- O HUD agora tem uma engrenagem ao lado das vidas. O painel de pausa permite continuar, configurar ou sair da partida. O hiperespaço ganhou o efeito original `troca.wav`.
+- O menu inicial ganhou História e Recordes. A história é opcional. O placar começa com os seis nomes e pontuações do lançamento 1.0 e salva os novos resultados no aparelho.
+
+## 2026-12-11 — Prólogo e progressão da história
+
+- A campanha começa com a fase 0, cerca de 21 segundos de asteroides destrutíveis. A simulação validou a travessia e a possibilidade de preservar as três vidas desviando das rochas oblíquas.
+- A introdução fica disponível em História. Os capítulos sobre a artilharia, o primeiro contato e a rejeição da patrulha aparecem depois de concluir as fases 0, 1 e 2. O chefe transmite sua mensagem antes de começar os disparos.
+- No emulador, conferi os capítulos ocultos antes da conclusão, o desbloqueio em sequência, a pausa durante a transmissão e a persistência após reabrir o jogo. Encerrei o emulador após a validação.

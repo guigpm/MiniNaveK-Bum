@@ -58,4 +58,34 @@ Centralizei essa configuração em `~/.config/JetBrains/fontconfig/fonts.conf` p
 
 A escolha de pilotagem é salva junto das outras preferências. Joystick é o padrão e também é usado durante a partida se Sensores estiver selecionado e o aparelho não oferecer um sensor compatível. O joystick responde ao deslocamento do primeiro dedo a partir do ponto de toque. Touch usa o tamanho da própria área de jogo para manter as proporções das zonas em diferentes telas. Em ambos os modos, soltar o dedo zera a velocidade aplicada pelo toque. Sensores preserva a calibração do protótipo. A precisão e o conforto dos três modos ainda precisam de validação em telefones físicos.
 
-Restaurei os quatro arquivos usados no menu e no voo das fases atuais, com os mesmos bytes da versão 1.0. O efeito `explode.ogg` original é WAV, então foi empacotado como `explode.wav`. O toque de troca de nave e os créditos têm eventos próprios no original e serão retomados nessas telas. O hiperespaço usa a música de voo.
+Restaurei os quatro arquivos usados no menu e no voo das fases atuais, com os mesmos bytes da versão 1.0. O efeito `explode.ogg` original é WAV, então foi empacotado como `explode.wav`. Inicialmente, o hiperespaço usava apenas a música de voo. A revisão do fluxo de transição na etapa seguinte recuperou o efeito original.
+
+## 2026-12-11 — Pausa, hiperespaço, recordes e história
+
+A engrenagem usa o HUD como referência para se manter ao lado das vidas em telas de proporções diferentes. O menu de pausa congela a cena e compartilha a tela de configurações do menu inicial. Isso permite trocar a pilotagem durante uma partida. A retomada recalibra a inclinação e Sair da partida encerra o voo e volta ao menu.
+
+O original dispara `troca.wav` em `trocaFase()`, inclusive ao entrar nas fases 1 e 2 com a mesma nave. O remake toca os bytes originais em cada salto pelo MediaPlayer, no volume de efeitos. A amostra dura cerca de 7,4 segundos e pode terminar depois da animação. A pausa guarda a posição de reprodução e sair da partida libera o efeito.
+
+O placar começa com os nomes e pontos recuperados dos três arquivos do instalador 1.0. Mantive seis posições e a exigência de superar a última. Em um empate nas posições superiores, a entrada mais antiga fica à frente. Salvei os dados no armazenamento local do Android. O nome aceita até nove caracteres visíveis, como na entrada original. A História usa o texto narrativo do README e é aberta por escolha no menu inicial.
+
+## 2026-12-11 — Prólogo e capítulos desbloqueáveis
+
+Comecei a campanha na fase 0. As oito ondas de asteroides e as duas rochas que cruzam obliquamente o corredor foram montadas em `StageMap.prologue()`, aproveitando colisões, tiro automático e as malhas existentes. A fase termina quando o campo fica livre, após destruir ou deixar passar as rochas. Vidas e pontos seguem para as fases seguintes.
+
+Troquei a exposição integral da história por uma introdução opcional e três capítulos. A tripulação tem de encontrar água e propelente após perder contato com a Terra. Cada conclusão de fase libera a parte correspondente, e o catálogo só mostra o texto e os títulos já disponíveis. O desbloqueio é local e permanece ao perder ou abandonar uma nova partida.
+
+Coloquei a fala do chefe em uma transmissão legendada ao entrar na fase 2 após as ondas regulares. O combate fica suspenso por 5,5 segundos enquanto ele entra. A pausa do jogador congela esse intervalo e os disparos começam após a fala.
+
+## 2026-12-11 — Diário de bordo nas trocas de nave
+
+Os capítulos das duas trocas serão entradas de diário de bordo escritas por alguém da tripulação, em primeira pessoa. Os rascunhos guiam a escrita quando as fases entrarem no remake. Cada entrada será liberada pela conclusão da fase correspondente e ficará disponível para leitura opcional no **Diário de viagem**. Até lá, o título e o texto ficam ocultos, como nos capítulos já implementados.
+
+**Após a fase 3, antes da fase 4** — A MiniNave 2 reúne a estrutura humana e peças recuperadas das naves inimigas. A mudança coincide com a saída do Sistema Solar, prevista para a primeira troca de nave.
+
+> As últimas patrulhas vieram mais bem equipadas. Para sobreviver à próxima, precisamos reforçar o casco com o que temos a bordo. Nossa oficina só consegue moldar algumas ligas, então recolhemos peças das naves destruídas e as adaptamos à nossa estrutura. A MiniNave agora carrega tecnologia dos dois lados. Ainda estamos descobrindo para que servem algumas das peças que nos mantêm vivos.
+
+**Após a fase 6, antes da fase 7** — A MiniNave 3 resulta do domínio da tecnologia recuperada. O casco e os sistemas passam a rivalizar com os das naves inimigas.
+
+> Finalmente aprendemos a trabalhar com os materiais que recuperamos. Eles eram desconhecidos na Terra e em todas as expedições registradas. Agora entendemos por que algumas daquelas naves suportavam tantos impactos. Aprendemos a reproduzir essa resistência e a usar os sistemas com a mesma potência. Olhando para o que construímos, só a tripulação ainda é inteiramente humana.
+
+O `main` do [código original](../Original%20Mini%20Nave/codigo/main_K-Bum.cpp) confirma os trechos com a MiniNave 1 nas fases 1 a 3, a MiniNave 2 nas fases 4 a 6 e a MiniNave 3 nas fases 7 e 8.
