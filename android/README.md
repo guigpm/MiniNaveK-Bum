@@ -1,6 +1,6 @@
 # Mini Nave K-Bum no Android
 
-Protótipo em retrato com a fase 0 e as fases 1 e 2. **Jogar** começa no hiperespaço e leva ao prólogo, onde é preciso atravessar um campo de asteroides. Pontos e vidas seguem para as fases seguintes. A nave dispara automaticamente. Em **Configurar → Pilotagem**, escolha como mover a nave.
+Campanha em retrato com o prólogo e as fases 1 a 8. **Jogar** começa no hiperespaço e leva ao prólogo, onde é preciso atravessar um campo de asteroides. Os pontos seguem para todas as fases. A MiniNave 2 entra na fase 4 com três vidas e tiro reforçado. A MiniNave 3 entra na fase 7 com cinco vidas e tiro duplo. As fases 7 e 8 terminam em combates de bullet hell. O chefe branco da fase 3 marca uma faixa e trava a direção antes de disparar um feixe até a borda inferior. Desvie da faixa enquanto ele carrega. A nave dispara automaticamente. Em **Configurar → Pilotagem**, escolha como mover a nave.
 
 - **Joystick** é o padrão. Toque no campo de jogo para criar o controle naquela posição. Arraste para mover e solte para parar e esconder o joystick.
 - **Touch** usa as zonas do campo. Segure os 15% superiores para avançar e os 15% inferiores para recuar. Nos 70% centrais, segure a metade esquerda ou direita para mover para o lado correspondente.
@@ -8,9 +8,15 @@ Protótipo em retrato com a fase 0 e as fases 1 e 2. **Jogar** começa no hipere
 
 Em **Configurar**, ajuste separadamente a música, os efeitos sonoros e os efeitos gráficos. A versão usa as músicas de menu e voo e os efeitos de tiro, explosão e hiperespaço do Mini Nave K-Bum 1.0. O nível gráfico **0** usa imagens fixas para as estrelas, os rastros e a propulsão. **100** libera o limite de partículas do protótipo. As preferências são salvas no aparelho.
 
-Durante o voo, a **engrenagem** ao lado das vidas abre a pausa. O botão Voltar do Android também pausa. Em **Configurar**, os ajustes valem para a partida em andamento. **Continuar** retoma de onde parou. **Sair da partida** volta ao menu inicial.
+Durante o voo, a **engrenagem** ao lado das vidas abre a pausa. O botão Voltar do Android também pausa. Em **Configurar**, os ajustes valem para a partida em andamento. **Continuar** retoma de onde parou. **Sair da partida** volta ao menu inicial. Na MiniNave 3, o botão circular no canto inferior direito ativa o **laser especial**. O centro mostra quantos usos restam, e o anel indica a recarga. Em cada fase, o primeiro uso fica disponível após 60 segundos de voo. O segundo recarrega em 30 segundos, e cada um dos três últimos em 15 segundos. A pausa congela o contador.
 
-O botão **Recordes** abre o ranking local com os seis resultados do lançamento, de 20.000 a 625 pontos. Ao vencer ou perder uma partida, superar a sexta posição permite registrar um nome de até nove caracteres. O placar é salvo no aparelho. O **Diário de viagem** fica disponível para leitura opcional no menu inicial. Ele começa com a introdução e ganha um capítulo ao concluir cada fase, inclusive o prólogo. O jogo salva os capítulos no aparelho e só mostra o que já foi desbloqueado.
+O botão **Recordes** abre o ranking local com os seis resultados do lançamento, de 20.000 a 625 pontos. Ao vencer ou perder uma partida, superar a sexta posição permite registrar um nome de até nove caracteres. O placar é salvo no aparelho. O **Diário de viagem** fica disponível para leitura opcional no menu inicial. Ele começa com a introdução e ganha capítulos ao concluir as fases 0, 1, 2, 3 e 6. O jogo salva os capítulos no aparelho e só mostra o que já foi desbloqueado. Em **Configurar → Reiniciar diário e recordes**, confirme para voltar à introdução e recuperar os seis recordes originais.
+
+### Free Play
+
+Escolha a fase inicial, de 0 a 8, e ative **Modo invencível** se quiser praticar sem perder vidas. O modo usa a nave daquela fase e segue para as fases seguintes. **Jogar de novo** repete a fase inicial e a invencibilidade escolhidas. A pontuação aparece no voo e no resultado. O ranking e os capítulos ficam reservados a **Jogar**.
+
+O botão está visível desde o início durante o desenvolvimento. A condição para torná-lo um desbloqueio é a vitória na fase 8 da campanha, depois de percorrer as nove fases incluindo o prólogo.
 
 ## Abrir no Android Studio
 

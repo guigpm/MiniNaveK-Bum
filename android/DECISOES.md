@@ -89,3 +89,27 @@ Os capítulos das duas trocas serão entradas de diário de bordo escritas por a
 > Finalmente aprendemos a trabalhar com os materiais que recuperamos. Eles eram desconhecidos na Terra e em todas as expedições registradas. Agora entendemos por que algumas daquelas naves suportavam tantos impactos. Aprendemos a reproduzir essa resistência e a usar os sistemas com a mesma potência. Olhando para o que construímos, só a tripulação ainda é inteiramente humana.
 
 O `main` do [código original](../Original%20Mini%20Nave/codigo/main_K-Bum.cpp) confirma os trechos com a MiniNave 1 nas fases 1 a 3, a MiniNave 2 nas fases 4 a 6 e a MiniNave 3 nas fases 7 e 8.
+
+## 2026-12-11 — Campanha completa e restauração local
+
+Reaproveitei os 28 FMPs para preservar a posição e a ordem das ondas. Modelei a frota restante e adaptei as trajetórias de cada esquadrão a partir do código de referência. A MiniNave 2 e a MiniNave 3 entram nas fases 4 e 7 com três e cinco vidas, como no original, e mantêm os pontos acumulados. Adaptei o dano à cadência automática do Android.
+
+Mantive a rajada lateral da fase 2. Os chefes das fases 3 a 6 seguem o comportamento de perseguição do original, com intervalos de recuo. As fases 7 e 8 realizam a proposta de bullet hell que não chegou ao lançamento. Na 7, o chefe mira leques de cinco projéteis. Na 8, ele varre o campo e alterna duas posições de abertura. A dificuldade dos combates ainda precisa de sessões prolongadas em aparelho físico.
+
+As entradas do Diário de viagem sobre as naves novas são liberadas pela conclusão das fases 3 e 6. Em Configurar, **Reiniciar diário e recordes** pede confirmação e repõe a introdução e os seis recordes originais. Volume, efeitos e pilotagem são preferências independentes.
+
+## 2026-12-11 — Supertiro e laser da MiniNave 3
+
+O chefe branco da fase 3 acompanha o deslocamento lateral do jogador até travar a mira. Marca a faixa por 1,35 s e dispara por 1,05 s até o fim da área de jogo. A faixa tem largura fixa, e cada disparo tira no máximo uma vida. A mira fixa deixa tempo para sair da trajetória.
+
+O laser da MiniNave 3 parte do centro e atravessa alvos alinhados acima da nave. A primeira carga leva 60 s a partir do voo, a segunda 30 s e as três restantes 15 s cada. O próximo intervalo começa no instante do disparo. A fase seguinte repõe as cinco cargas e volta ao intervalo inicial. Pausa, segundo plano e hiperespaço mantêm a recarga congelada. O botão mostra os usos restantes, o tempo e o progresso no anel. Enquanto carrega, a área do botão aceita os toques de pilotagem.
+
+Usei os quadros de `Cabeças de Nave.png`, do acervo original, para a descarga na origem de ambos os feixes. O corpo e a sinalização da trajetória são desenhados no Canvas e aparecem em qualquer nível de efeitos.
+
+## 2026-12-11 — Free Play
+
+Usei o mesmo voo da campanha para praticar da fase escolhida até a fase 8. A seleção começa pelo prólogo e pela invencibilidade desligada. Repetir a partida mantém as escolhas da tentativa anterior. A invencibilidade impede perder vidas e mantém o movimento dos inimigos, o tiro e a pontuação.
+
+A pontuação de treino é apresentada no HUD e no resultado. A campanha é a fonte dos recordes locais e da conclusão registrada no Diário de viagem. Assim, praticar diretamente na última fase não antecipa um capítulo nem o desbloqueio do próprio Free Play.
+
+A liberação de desenvolvimento está centralizada em `FREE_PLAY_DURING_DEVELOPMENT`, em `MainActivity`. Ao desligá-la, o botão aparece apenas após a vitória na fase 8 da campanha. Reaproveitei a última fase concluída, que já existe no armazenamento do Diário, para reconhecer as vitórias de instalações existentes.

@@ -111,3 +111,22 @@
 - Confirmei no `main` original que a MiniNave 2 entra após a fase 3 e a MiniNave 3 após a fase 6. Registrei nas [decisões do Android](android/DECISOES.md#2026-12-11--diário-de-bordo-nas-trocas-de-nave) os dois capítulos planejados. O primeiro conta a adaptação de peças inimigas ao casco humano. O segundo descreve o domínio de materiais e sistemas alienígenas e a transformação da própria identidade da nave.
 - Combinei que as entradas serão narradas em primeira pessoa por alguém da tripulação e preservam a leitura opcional e o desbloqueio por conclusão. Registrei a implementação das duas transições no TODO.
 - Renomeei o item **História**, o título do catálogo e o aviso de desbloqueio para **Diário de viagem**. Conferi os textos no APK assinado.
+
+### 2026-12-11 — Campanha até a fase 8 e restauração de dados
+
+- Adicionei as fases 3 a 8 e conferi os bytes dos 28 FMPs no APK. Modelei a frota restante e verifiquei as 20 malhas fechadas. A MiniNave 2 entra na fase 4 e a MiniNave 3 na fase 7, com os respectivos capítulos liberados ao concluir as fases 3 e 6.
+- Adaptei a perseguição dos chefes das fases 3 a 6 e implementei a ideia de bullet hell para as fases 7 e 8. A fase 7 usa leques direcionados, e a fase 8 alterna aberturas. A campanha termina ao derrotar o chefe da fase 8.
+- Adicionei o botão **Reiniciar diário e recordes** às configurações. O diálogo permite cancelar ou repor a introdução e os seis recordes originais, com volume, efeitos e pilotagem preservados.
+- Validei em simulação os mapas, a ordem das fases, a derrota dos sete chefes, as trocas de nave, a contagem dos leques e a alternância das aberturas. No emulador, acelerei as ondas e conferi as transições até a vitória, os capítulos, o cancelamento e a persistência da restauração. Encerrei o emulador. A campanha em ritmo normal e a calibragem em aparelhos físicos seguem pendentes.
+
+### 2026-12-11 — Feixes e recarga do laser
+
+- Modelei o ataque da nave branca da fase 3 com 1,35 s de aviso e feixe de 1,05 s em uma faixa fixa. Usei a folha original `Cabeças de Nave.png` na origem dos dois feixes e aproximei a cor do chefe da cerâmica branca do sprite histórico.
+- Adicionei o laser central da MiniNave 3. Mantive cinco usos por fase com recargas de 60, 30, 15, 15 e 15 s de voo, controladas por `Flight`. O `LaserButton` mostra usos e recarga. A pausa suspende o tempo e a fase 8 restaura o limite inicial.
+- Verifiquei recarga, esquiva, dano e perfuração na simulação. No emulador, testei o aviso de trajetória, o botão por toque e a pausa da recarga. Salvei as capturas em `.android-local/evidencias/laser/` e confirmei o encerramento do emulador. A leitura do aviso e o ritmo de recarga em partidas completas ficaram pendentes no TODO.
+
+### 2026-12-11 — Free Play
+
+- Adicionei o Free Play ao menu inicial com seleção das fases 0 a 8 e invencibilidade opcional. O treino usa a nave da fase selecionada, segue para as fases seguintes e mostra a pontuação no jogo e no resultado. A campanha continua responsável pelo ranking e pelo Diário de viagem.
+- Centralizei a visibilidade antecipada em `FREE_PLAY_DURING_DEVELOPMENT` no `MainActivity`. Quando for desligada, o botão depende da conclusão da fase 8, consultada em `StoryProgress`.
+- Validei o APK assinado e testei no emulador a seleção de fase, a perda de vidas com e sem invencibilidade, a repetição, a continuidade entre fases e a separação do ranking e do diário. Conferi que a campanha continua liberando capítulos e recordes. Encerrei o emulador após o teste.

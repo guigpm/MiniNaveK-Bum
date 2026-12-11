@@ -27,3 +27,20 @@
 - A campanha começa com a fase 0, cerca de 21 segundos de asteroides destrutíveis. A simulação validou a travessia e a possibilidade de preservar as três vidas desviando das rochas oblíquas.
 - A introdução fica disponível em História. Os capítulos sobre a artilharia, o primeiro contato e a rejeição da patrulha aparecem depois de concluir as fases 0, 1 e 2. O chefe transmite sua mensagem antes de começar os disparos.
 - No emulador, conferi os capítulos ocultos antes da conclusão, o desbloqueio em sequência, a pausa durante a transmissão e a persistência após reabrir o jogo. Encerrei o emulador após a validação.
+
+## 2026-12-11 — Campanha completa
+
+- As fases 3 a 8 usam os mapas originais e modelos novos. A MiniNave muda após as fases 3 e 6, junto com o cenário e as respectivas entradas do Diário de viagem.
+- Os chefes das fases 7 e 8 têm os primeiros padrões de bullet hell do projeto. A fase 8 encerra a campanha.
+- As configurações permitem restaurar, com confirmação, o diário e os recordes. Conferi a progressão acelerada e a restauração no emulador e encerrei a instância após os testes. O próximo ajuste de dificuldade depende de partidas completas em ritmo normal.
+
+## 2026-12-11 — Supertiro do chefe e laser especial
+
+- A nave branca da fase 3 carrega um feixe vertical com aviso de trajetória e mira fixa. O efeito incorpora a folha histórica de cabeças de tiro.
+- A MiniNave 3 tem um laser central perfurante nas fases 7 e 8. O botão circular mostra cinco usos por fase e recargas de 60, 30, 15, 15 e 15 segundos de voo.
+- Verifiquei na simulação a trajetória, o dano, a perfuração, a recarga e o reinício a cada fase. No emulador, conferi o aviso do chefe, a ativação por toque e o congelamento da recarga quando o jogo é pausado.
+
+## 2026-12-11 — Free Play
+
+- Adicionei uma entrada no menu para começar qualquer fase com invencibilidade opcional e pontuação de treino. Concluir uma partida de Free Play mantém os recordes e o Diário de viagem da campanha.
+- O acesso está aberto durante o desenvolvimento. A condição preparada para a versão futura requer vencer a fase 8 da campanha. Testei a prática e o retorno à campanha e encerrei o emulador.

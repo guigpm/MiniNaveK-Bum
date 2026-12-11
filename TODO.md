@@ -10,11 +10,14 @@
 - [x] Restaurar o áudio de menu, voo, tiros e explosões do lançamento e oferecer três modos de pilotagem persistentes. Validar reprodução, joystick, zonas de toque e ativação dos sensores no emulador.
 - [x] Adicionar pausa no HUD, restaurar o efeito de hiperespaço e disponibilizar os recordes originais e a História no menu inicial. Validar retomada, saída, atualização do ranking e acesso opcional no emulador.
 - [x] Montar o prólogo de asteroides, a fala de entrada do primeiro chefe e os desbloqueios de história das fases 0 a 2. Verificar que o menu só apresenta capítulos já conquistados e que eles permanecem ao reabrir o jogo.
+- [x] Completar as fases 3 a 8 com os mapas originais, as duas trocas de nave, os capítulos planejados e os chefes de bullet hell nas fases 7 e 8. Conferir a progressão até a vitória.
+- [x] Adicionar às configurações a restauração do Diário de viagem e dos recordes, com confirmação, preservação das preferências e dados iniciais após reabrir o jogo.
+- [x] Adicionar o supertiro da nave branca na fase 3 e o laser da MiniNave 3, com aviso de trajetória, botão circular, cinco usos e recargas por fase.
+- [x] Adicionar Free Play com seleção das fases 0 a 8, invencibilidade opcional e pontuação de treino separada dos recordes.
+- [ ] Ao encerrar o acesso de desenvolvimento, desativar `FREE_PLAY_DURING_DEVELOPMENT` em `MainActivity` e validar a exibição do Free Play depois da vitória na fase 8 da campanha.
 - [ ] Testar a inclinação e a calibração em telefones físicos, incluindo dispositivos com diferentes sensores. Comparar a precisão dos dois eixos e o conforto em relação ao joystick e às zonas de toque.
 - [ ] Reaproveitar `creditos.ogg` quando a tela de créditos entrar no remake.
 - [ ] Medir a renderização das malhas 3D em celulares físicos e reavaliar a engine quando precisarmos de sombras projetadas ou de suporte a outros sistemas.
 - [ ] Validar enquadramento, legibilidade do HUD, áreas seguras e precisão dos comandos em telas com resoluções e proporções diferentes. Verificar se o tamanho da tela muda a área útil da partida e como isso afeta a dificuldade.
 - [ ] Medir o custo e a leitura visual dos níveis de partículas em aparelhos de capacidades diferentes. Ajustar desempenho e ritmo do hiperespaço com base nos testes.
-- [ ] Refinar as vistas e os materiais da [frota das fases 1 e 2](android/MODELOS.md) e calibrar a dificuldade do prólogo e do chefe em partidas reais.
-- [ ] Desenhar a fase 3 e prototipar a troca para a MiniNave 2 com a mudança de cenário para o sistema seguinte. Ao concluir a fase, liberar a entrada do [diário de bordo](android/DECISOES.md#2026-12-11--diário-de-bordo-nas-trocas-de-nave) sobre a nave híbrida.
-- [ ] Na passagem da fase 6 para a 7, trocar para a MiniNave 3 e liberar a entrada sobre o domínio da tecnologia e dos materiais alienígenas. Modelar as duas versões da MiniNave e as naves e chefes seguintes conforme essas fases entrarem no escopo.
+- [ ] Jogar a campanha inteira em aparelhos físicos. Ajustar a leitura dos projéteis, as aberturas e a dificuldade dos chefes de bullet hell. Avaliar o aviso do supertiro e a disponibilidade do laser nas fases 7 e 8 em ritmo normal. Refinar as vistas e os materiais da [frota](android/MODELOS.md) com base nesses testes.

@@ -8,7 +8,7 @@ Remake mobile de um jogo criado na faculdade. As fontes recuperadas usam C++, SD
 - Manter a jogabilidade em 2D e usar elementos 3D para dar volume à nave, com inclinação nas manobras laterais e sombras coerentes com a iluminação.
 - Fazer uma apresentação mais limpa, com leitura clara da nave e dos elementos da partida em diferentes resoluções e proporções de tela.
 - Usar o fundo, a iluminação e as trocas de nave para tornar a progressão da campanha visível.
-- Contar as futuras trocas de nave em um diário de bordo da tripulação, com entradas desbloqueadas ao concluir as fases correspondentes.
+- Contar as trocas de nave em um diário de bordo da tripulação, com entradas desbloqueadas ao concluir as fases correspondentes.
 
 ## Direção visual
 
@@ -20,7 +20,7 @@ Partículas representam a propulsão da nave e as estrelas ao fundo. O paralaxe 
 
 Recuperamos o Mini Nave K-Bum 1.0 a partir do instalador de 2010 e organizamos o material de estudo em [Original Mini Nave](Original%20Mini%20Nave/README.md). A referência histórica também tem um [build Win32 recompilado](Original%20Mini%20Nave/README.md#recompilar-para-windows-x86) para testes no Proton Experimental.
 
-O [protótipo Android](android/README.md) cobre o prólogo de asteroides (fase 0) e as fases 1 e 2, com pilotagem por joystick, toque ou sensores, tiro automático e pausa com acesso às configurações durante o voo. O menu inicial dá acesso aos seis recordes e ao **Diário de viagem**, que ganha capítulos conforme as fases são concluídas. As músicas de menu e voo e os efeitos de tiro, explosão e hiperespaço vêm do lançamento 1.0. Os mapas das fases 1 e 2 vêm do original e a [frota do remake](android/MODELOS.md) usa malhas 3D editáveis. Java e Canvas continuam como base desta etapa. O [progresso](PROGRESSO.md) e as [pendências](TODO.md) registram a retomada.
+O [protótipo Android](android/README.md) cobre o prólogo de asteroides (fase 0) e as oito fases da campanha, com pilotagem por joystick, toque ou sensores, tiro automático e pausa com acesso às configurações durante o voo. O menu inicial dá acesso aos seis recordes e ao **Diário de viagem**, que ganha capítulos conforme as fases são concluídas. O **Free Play** permite começar em qualquer fase e ativar a invencibilidade para praticar com pontuação separada do ranking. As músicas de menu e voo e os efeitos de tiro, explosão e hiperespaço vêm do lançamento 1.0. Os 28 mapas das fases 1 a 8 vêm do original e a [frota do remake](android/MODELOS.md) usa malhas 3D editáveis. As trocas de nave acontecem após as fases 3 e 6 e ganham entradas no diário. O chefe branco da fase 3 carrega um feixe que atravessa a área de jogo. Com a MiniNave 3, o jogador ganha um laser especial com cinco cargas por fase. As fases 7 e 8 terminam com chefes de bullet hell. Java e Canvas continuam como base desta etapa. O [progresso](PROGRESSO.md) e as [pendências](TODO.md) registram a retomada.
 
 ## História
 
