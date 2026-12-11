@@ -1,0 +1,372 @@
+package br.dev.mattioli.mininave;
+
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.view.MotionEvent;
+import android.view.View;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+@SuppressLint("ViewConstructor") // Instanciada pela atividade com as dependências do jogo.
+final class FlightView extends View {
+    private enum Scene { MENU, OPTIONS, WARP, FLIGHT, RESULT }
+
+    private static final int SURFACE = 0xff080d18;
+    private static final int LIGHT = 0xfff2f5fb;
+    private static final int ACCENT = 0xffffac65;
+    private static final float WARP_SECONDS = 1.65f;
+
+    private final TiltInput tilt;
+    private final GameAudio audio;
+    private final Runnable onResult;
+    private final Flight flight;
+    private final ShipMesh ship;
+    private final Map<Flight.Kind, ShipMesh> opponents = new EnumMap<>(Flight.Kind.class);
+    private final Bitmap shot, meteorWall, staticStars, staticWarp, staticExhaust;
+    private final Paint sprites = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint backdrop = new Paint();
+    private final LinearGradient[] backgrounds = {
+            new LinearGradient(0, 0, 320, 640, 0xff131e36, 0xff050812, Shader.TileMode.CLAMP),
+            new LinearGradient(340, 0, 0, 640, 0xff26334a, 0xff080b17, Shader.TileMode.CLAMP)
+    };
+    private final RectF destination = new RectF();
+    private final float[][] stars = new float[104][3];
+    private Scene scene = Scene.MENU;
+    private int effects = 70;
+    private float scale = 1;
+    private float left, top, clock, warp;
+    private long lastFrame;
+    private boolean running, touchMode, dragging;
+    private float touchX, touchY;
+
+    FlightView(Context context, TiltInput tilt, GameAudio audio, Runnable onResult) {
+        super(context);
+        this.tilt = tilt;
+        this.audio = audio;
+        this.onResult = onResult;
+        try {
+            var assets = context.getAssets();
+            var palette = ShipMesh.palette(assets);
+            ship = ShipMesh.load(assets, "mininave-1", palette);
+            opponents.put(Flight.Kind.FLUX, ShipMesh.load(assets, "flux", palette));
+            opponents.put(Flight.Kind.MARCO, ShipMesh.load(assets, "marco", palette));
+            opponents.put(Flight.Kind.METEOR, ShipMesh.load(assets, "meteoro", palette));
+            opponents.put(Flight.Kind.BOSS, ShipMesh.load(assets, "chefe-2", palette));
+            shot = bitmap("sprites/tiro_nave.png");
+            meteorWall = legacyTransparency(bitmap("sprites/meteoro1.png"));
+            staticStars = bitmap("efeitos/estrelas-estaticas.png");
+            staticWarp = bitmap("efeitos/hiper-estatico.png");
+            staticExhaust = bitmap("efeitos/propulsao-estatica.png");
+            flight = new Flight(Arrays.asList(loadStage(1), loadStage(2)));
+        } catch (IOException error) {
+            throw new IllegalStateException("Falha ao carregar os dados do voo.", error);
+        }
+        paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        Random random = new Random(42);
+        for (float[] star : stars) {
+            star[0] = random.nextFloat() * Flight.WIDTH;
+            star[1] = random.nextFloat() * Flight.HEIGHT;
+            star[2] = random.nextFloat();
+        }
+    }
+
+    private Bitmap bitmap(String name) throws IOException {
+        try (InputStream input = getContext().getAssets().open(name)) {
+            Bitmap result = BitmapFactory.decodeStream(input);
+            if (result == null) throw new IOException("Imagem inválida: " + name);
+            return result;
+        }
+    }
+
+    private List<Flight.Spawn> loadStage(int phase) throws IOException {
+        List<Flight.Spawn> waves = new ArrayList<>();
+        loadMap(phase, "Flux.FMP", Flight.Kind.FLUX, waves);
+        loadMap(phase, "Marco.FMP", Flight.Kind.MARCO, waves);
+        loadMap(phase, "meteoros.FMP", Flight.Kind.METEOR, waves);
+        return waves;
+    }
+
+    private void loadMap(int phase, String name, Flight.Kind kind, List<Flight.Spawn> waves) throws IOException {
+        try (InputStream input = getContext().getAssets().open("fase" + phase + "/" + name)) {
+            StageMap.read(input, kind, waves);
+        }
+    }
+
+    private static Bitmap legacyTransparency(Bitmap bitmap) {
+        int width = bitmap.getWidth(), height = bitmap.getHeight();
+        int[] pixels = new int[width * height];
+        bitmap.getPixels(pixels, 0, width, 0, 0, width, height);
+        for (int i = 0; i < pixels.length; i++) {
+            if (pixels[i] == 0xffff00ff) pixels[i] = 0;
+        }
+        return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888);
+    }
+
+    void resume(boolean useTouch) {
+        touchMode = useTouch;
+        lastFrame = 0;
+        running = true;
+        invalidate();
+    }
+
+    void pause() {
+        running = dragging = false;
+        lastFrame = 0;
+    }
+
+    void setEffects(int amount) {
+        effects = amount;
+        invalidate();
+    }
+
+    void showMenu(boolean options) {
+        scene = options ? Scene.OPTIONS : Scene.MENU;
+        dragging = false;
+        audio.playTheme(false);
+        invalidate();
+    }
+
+    void startGame() {
+        flight.reset();
+        dragging = false;
+        audio.playTheme(true);
+        startWarp();
+    }
+
+    private void startWarp() {
+        scene = Scene.WARP;
+        warp = 0;
+        audio.jump();
+        invalidate();
+    }
+
+    private void update(float seconds) {
+        clock += seconds;
+        if (scene == Scene.WARP) {
+            warp += seconds;
+            if (warp >= WARP_SECONDS) scene = Scene.FLIGHT;
+            return;
+        }
+        if (scene != Scene.FLIGHT) return;
+        int previousShots = flight.shotsFired;
+        int previousImpacts = flight.impacts;
+        float horizontal = touchMode ? touchDirection(touchX, flight.x) : tilt.horizontal;
+        float vertical = touchMode ? touchDirection(touchY, flight.y) : tilt.vertical;
+        flight.step(seconds, horizontal, vertical);
+        if (flight.shotsFired != previousShots) audio.fire();
+        if (flight.impacts != previousImpacts) audio.impact();
+        if (flight.result == Flight.Result.NEXT_PHASE) {
+            flight.advance();
+            startWarp();
+        } else if (flight.result != Flight.Result.ACTIVE) {
+            scene = Scene.RESULT;
+            post(onResult);
+        }
+    }
+
+    @Override
+    protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
+        scale = Math.min(width / Flight.WIDTH, height / Flight.HEIGHT);
+        left = (width - Flight.WIDTH * scale) / 2;
+        top = (height - Flight.HEIGHT * scale) / 2;
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        if (running) {
+            long now = System.nanoTime();
+            float seconds = lastFrame == 0 ? 0 : Math.min(.05f, (now - lastFrame) / 1_000_000_000f);
+            lastFrame = now;
+            update(seconds);
+        }
+
+        canvas.drawColor(SURFACE);
+        canvas.save();
+        canvas.translate(left, top);
+        canvas.scale(scale, scale);
+        canvas.clipRect(0, 0, Flight.WIDTH, Flight.HEIGHT);
+        drawSpace(canvas);
+        switch (scene) {
+            case MENU, OPTIONS -> {
+                if (scene == Scene.MENU) {
+                    ship.draw(canvas, 180, 258, 92, .65f * (float) Math.sin(clock * .8f),
+                            -.22f + .13f * (float) Math.sin(clock * .53f), -.42f);
+                }
+            }
+            case WARP -> {
+                drawShip(canvas);
+                drawHud(canvas);
+                text(canvas, "HIPERESPAÇO", 180, 291, 27, LIGHT, Paint.Align.CENTER);
+            }
+            case FLIGHT, RESULT -> {
+                drawCombat(canvas);
+                drawShip(canvas);
+                drawHud(canvas);
+                if (scene == Scene.RESULT) drawResult(canvas);
+            }
+        }
+        canvas.restore();
+
+        if (running && scene != Scene.RESULT) postInvalidateOnAnimation();
+    }
+
+    private void drawCombat(Canvas canvas) {
+        float sun = sunX();
+        for (Flight.Enemy enemy : flight.enemies) {
+            Flight.Kind kind = enemy.spawn.kind();
+            float bearing = kind == Flight.Kind.METEOR ? flight.elapsed*.62f + enemy.spawn.sprite() : 0;
+            float bank = kind == Flight.Kind.FLUX ? enemy.velocityX / 240 : 0;
+            float size = kind == Flight.Kind.BOSS ? 46 : kind.radius * 1.18f;
+            opponents.get(kind).draw(canvas, enemy.x, enemy.y, size, bank, bearing, sun);
+        }
+        for (Flight.Shot laser : flight.shots) image(canvas, shot, laser.x, laser.y, 16, 16);
+        for (Flight.Shot laser : flight.hostileShots) {
+            paint.setColor(0xffff826d);
+            canvas.drawRoundRect(laser.x-2, laser.y-8, laser.x+2, laser.y+8, 2, 2, paint);
+            paint.setColor(0xffffdac6);
+            canvas.drawCircle(laser.x, laser.y+3, 2.1f, paint);
+        }
+    }
+
+    private float sunX() {
+        return flight.phase == 1 ? -.46f : -.18f;
+    }
+
+    private void drawSpace(Canvas canvas) {
+        boolean menu = scene == Scene.MENU || scene == Scene.OPTIONS;
+        boolean hyper = scene == Scene.WARP;
+        backdrop.setShader(backgrounds[menu ? 0 : flight.phase-1]);
+        canvas.drawRect(0, 0, Flight.WIDTH, Flight.HEIGHT, backdrop);
+        if (effects == 0) {
+            image(canvas, hyper ? staticWarp : staticStars, 180, 320, 360, 640);
+        } else {
+            int count = budget(stars.length);
+            for (int i = 0; i < count; i++) {
+                float[] star = stars[i];
+                float speed = (menu ? 10 : 33) + star[2] * 76;
+                if (hyper) speed *= 8;
+                float y = (star[1] + clock * speed) % Flight.HEIGHT;
+                paint.setColor(star[2] > .66f ? 0xffaad0ed : 0xff516988);
+                if (hyper) {
+                    float length = 14 + 94 * star[2];
+                    paint.setStrokeWidth(.7f + star[2]);
+                    canvas.drawLine(star[0], y-length, star[0], y, paint);
+                } else {
+                    canvas.drawCircle(star[0], y, .55f + star[2] * 1.05f, paint);
+                }
+            }
+        }
+        if (menu) return;
+        float offset = (flight.elapsed * 90 + warp * 57) % Flight.HEIGHT;
+        sprites.setAlpha(100);
+        for (int i = -1; i <= 0; i++) {
+            float y = offset + i * Flight.HEIGHT + Flight.HEIGHT / 2;
+            image(canvas, meteorWall, 7, y, 19, Flight.HEIGHT);
+            image(canvas, meteorWall, Flight.WIDTH-7, y, 19, Flight.HEIGHT);
+        }
+        sprites.setAlpha(255);
+    }
+
+    private void drawShip(Canvas canvas) {
+        if (flight.shield > 0 && (int) (flight.shield*12) % 2 == 0) return;
+        float thrust = scene == Scene.WARP ? 51 : 32;
+        if (effects == 0) {
+            image(canvas, staticExhaust, flight.x, flight.y + 15 + thrust/2, 19, thrust);
+        } else {
+            int count = budget(18);
+            for (int i = 0; i < count; i++) {
+                float age = (clock*3.7f + i/18f) % 1;
+                paint.setColor(i % 2 == 0 ? ACCENT : 0xffffe3a3);
+                paint.setAlpha((int) ((1-age) * 185));
+                float scatter = (i % 5-2)*age*4.4f - flight.bank*age*9;
+                canvas.drawCircle(flight.x+scatter, flight.y+12+age*thrust, 1+age*1.8f, paint);
+            }
+        }
+        ship.draw(canvas, flight.x, flight.y, 24, flight.bank * .6f, 0, sunX());
+    }
+
+    private int budget(int maximum) {
+        return Math.max(1, Math.round(maximum * effects / 100f));
+    }
+
+    private void drawHud(Canvas canvas) {
+        paint.setColor(0xef080d18);
+        canvas.drawRect(0, 0, Flight.WIDTH, 53, paint);
+        text(canvas, "FASE " + flight.phase, 14, 32, 14, ACCENT, Paint.Align.LEFT);
+        text(canvas, Integer.toString(flight.points), 180, 33, 21, LIGHT, Paint.Align.CENTER);
+        for (int i = 0; i < 3; i++) {
+            paint.setColor(i < flight.lives ? ACCENT : 0xff394259);
+            canvas.drawCircle(310 + 16*i, 28, 4.5f, paint);
+        }
+        for (Flight.Enemy enemy : flight.enemies) {
+            if (enemy.spawn.kind() != Flight.Kind.BOSS) continue;
+            paint.setColor(0xff3e4251);
+            canvas.drawRect(107, 53, 253, 57, paint);
+            paint.setColor(0xffff826d);
+            canvas.drawRect(107, 53, 107 + 146f*enemy.strength/Flight.Kind.BOSS.strength, 57, paint);
+        }
+    }
+
+    private void drawResult(Canvas canvas) {
+        paint.setColor(0xdf080d18);
+        canvas.drawRect(0, 0, Flight.WIDTH, Flight.HEIGHT, paint);
+        boolean victory = flight.result == Flight.Result.CLEARED;
+        text(canvas, victory ? "Setor concluído" : "Fim de partida", 180, 310, 31, LIGHT, Paint.Align.CENTER);
+        text(canvas, flight.points + " pontos", 180, 351, 18, ACCENT, Paint.Align.CENTER);
+    }
+
+    private void text(Canvas canvas, String value, float x, float y, float size, int color, Paint.Align align) {
+        paint.setColor(color);
+        paint.setTextSize(size);
+        paint.setTextAlign(align);
+        canvas.drawText(value, x, y, paint);
+    }
+
+    private void image(Canvas canvas, Bitmap bitmap, float x, float y, float width, float height) {
+        destination.set(x-width/2, y-height/2, x+width/2, y+height/2);
+        canvas.drawBitmap(bitmap, null, destination, sprites);
+    }
+
+    private float touchDirection(float target, float current) {
+        return dragging ? Flight.clamp((target-current)/32, -1, 1) : 0;
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        if (!touchMode || scene != Scene.FLIGHT || scale == 0) return false;
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                dragging = true;
+                touchX = (event.getX()-left)/scale;
+                touchY = (event.getY()-top)/scale;
+            }
+            case MotionEvent.ACTION_UP -> {
+                dragging = false;
+                performClick();
+            }
+            case MotionEvent.ACTION_CANCEL -> dragging = false;
+        }
+        return true;
+    }
+
+    @Override
+    public boolean performClick() {
+        return super.performClick();
+    }
+}

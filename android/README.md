@@ -1,0 +1,31 @@
+# Mini Nave K-Bum no Android
+
+Protótipo jogável das fases 1 e 2 em retrato. **Jogar** abre o hiperespaço e começa o voo. A nave dispara automaticamente e o movimento vem da inclinação do celular. Segure-o na posição em que deseja jogar e toque em **Recalibrar**. Em dispositivos sem sensores de movimento, arraste para pilotar.
+
+Em **Configurar**, ajuste separadamente a música, os efeitos sonoros e os efeitos gráficos. O nível gráfico **0** usa imagens fixas para as estrelas, os rastros e a propulsão. **100** libera o limite de partículas do protótipo. As preferências são salvas no aparelho.
+
+## Abrir no Android Studio
+
+1. Abra a pasta `android` dentro do repositório. O módulo `app` copia os recursos da pasta `Original Mini Nave/dados` durante o build.
+2. Use o JDK 21 para o Gradle e instale a plataforma Android 35 no SDK Manager. O JDK usado pelo IDE pode ser diferente do usado pelo Gradle.
+3. Selecione a configuração `app` e um telefone ou AVD. No emulador, teste a inclinação em **Extended controls → Virtual sensors → Device Pose**. Use **Recalibrar** antes de alterar a posição do aparelho virtual. [Guia dos controles do emulador](https://developer.android.com/studio/run/emulator-extended-controls)
+
+Nesta máquina, o arquivo local `android/local.properties` e o `ANDROID_HOME` do Android Studio Flatpak apontam para `/mnt/D_M2_2T/home/mattioli/Android/SDK`. O Flatpak tem acesso de leitura e escrita às pastas `/mnt/D_M2_2T/home/mattioli/Android` e `/mnt/D_M2_2T/_Projetos`, incluindo os projetos criados nessas pastas.
+
+O atalho **Android Studio** do Flatpak usa uma configuração de fontes própria nesta máquina para contornar o travamento do IDE na abertura. Se o assistente inicial aparecer, selecione o caminho do SDK acima. [Diagnóstico da JetBrains](https://support.jetbrains.com/hc/en-us/articles/40160755645586-IDE-freezes-on-Linux-at-startup-or-on-opening-AI-Assistant-broken-fontconfig-cache)
+
+## Gerar o APK
+
+Execute na pasta `android` com o SDK configurado no Android Studio, em `local.properties` ou na variável `ANDROID_HOME`.
+
+```sh
+./gradlew :app:assembleDebug
+```
+
+O Gradle grava o APK em `app/build/outputs/apk/debug/app-debug.apk`. Use o botão **Run** no Android Studio ou instale o arquivo com `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
+
+## Validação
+
+O APK de depuração foi instalado no AVD `MiniNave_API35` com KVM. No protótipo inicial, conferi o sensor, a recalibração e o enquadramento em duas proporções de tela. Nesta versão, conferi menus e persistência das opções, hiperespaço nos níveis gráficos 0 e 100, entrada na partida e saída pelo menu. O teste da simulação Java cobriu a transição e a rajada do chefe da fase 2. A assinatura de depuração foi verificada com `apksigner`. O lint sinaliza a escolha provisória de retrato fixo. Dificuldade, áudio e desempenho ainda precisam ser avaliados em aparelhos físicos.
+
+Consulte o [mapa técnico](MAP.md), o [registro de decisões](DECISOES.md) e o [catálogo de modelos](MODELOS.md) para revisar a implementação e os critérios de evolução.

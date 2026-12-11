@@ -1,4 +1,5 @@
 /OLD - Mini Nave/
+/Mini Nave K-Bum 1.0/
 /Original Mini Nave/execucao/
 /Original Mini Nave/build/
 /Original Mini Nave/.proton-build/
@@ -7,3 +8,8 @@
 /Original Mini Nave/codigo/Debug/
 /Original Mini Nave/codigo/Release/
 /Original Mini Nave/codigo/*.user
+/.android-local/
+/android/.gradle/
+/android/.idea/
+/android/local.properties
+/android/**/build/

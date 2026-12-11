@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+def legacy = rootProject.layout.projectDirectory.dir('../Original Mini Nave/dados')
+def prototypeAssets = layout.buildDirectory.dir('generated/prototypeAssets')
+def copyPrototypeAssets = tasks.register('copyPrototypeAssets', Sync) {
+    into(prototypeAssets)
+    from(legacy.dir('graficos')) {
+        include 'tiro_nave.png', 'meteoro1.png'
+        into 'sprites'
+    }
+    from(legacy.dir('Fases/Fase1')) {
+        include 'Flux.FMP', 'Marco.FMP', 'meteoros.FMP'
+        into 'fase1'
+    }
+    from(legacy.dir('Fases/Fase2')) {
+        include 'Flux.FMP', 'Marco.FMP', 'meteoros.FMP'
+        into 'fase2'
+    }
+}
+
+android {
+    namespace 'br.dev.mattioli.mininave'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'br.dev.mattioli.mininave'
+        minSdk 26
+        targetSdk 35
+        versionCode 2
+        versionName '0.2.0'
+    }
+
+    sourceSets.main.assets.srcDir(prototypeAssets)
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn(copyPrototypeAssets)
+}
