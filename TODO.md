@@ -7,7 +7,9 @@
 - [x] Escolher Android em retrato para o primeiro protótipo e implementar a fase 1 com inclinação e disparo automático. A motivação e as alternativas estão nas [decisões](android/DECISOES.md).
 - [x] Gerar e verificar o APK de depuração e testar a abertura, os sensores virtuais e o tiro automático no emulador Android 35 em duas proporções de tela.
 - [x] Remodelar a base das fases 1 e 2 com menu inicial, hiperespaço, opções persistentes e malhas 3D. Conferir os níveis 0 e 100 no emulador e a progressão e os ataques do chefe na simulação.
-- [ ] Testar a inclinação e a calibração em telefones físicos, incluindo dispositivos com diferentes sensores. Comparar a precisão dos dois eixos e a sensibilidade ao jogar segurando o aparelho.
+- [x] Restaurar o áudio de menu, voo, tiros e explosões do lançamento e oferecer três modos de pilotagem persistentes. Validar reprodução, joystick, zonas de toque e ativação dos sensores no emulador.
+- [ ] Testar a inclinação e a calibração em telefones físicos, incluindo dispositivos com diferentes sensores. Comparar a precisão dos dois eixos e o conforto em relação ao joystick e às zonas de toque.
+- [ ] Reaproveitar `troca.wav` na primeira troca de nave e `creditos.ogg` quando a tela de créditos entrar no remake. A [decisão sobre áudio](android/DECISOES.md#2026-12-11--pilotagem-selecionável-e-áudio-do-lançamento) registra os eventos originais.
 - [ ] Medir a renderização das malhas 3D em celulares físicos e reavaliar a engine quando precisarmos de sombras projetadas ou de suporte a outros sistemas.
 - [ ] Validar enquadramento, legibilidade do HUD, áreas seguras e precisão dos comandos em telas com resoluções e proporções diferentes. Verificar se o tamanho da tela muda a área útil da partida e como isso afeta a dificuldade.
 - [ ] Medir o custo e a leitura visual dos níveis de partículas em aparelhos de capacidades diferentes. Ajustar desempenho e ritmo do hiperespaço com base nos testes.

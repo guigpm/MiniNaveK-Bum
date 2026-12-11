@@ -53,3 +53,9 @@ O menu inicial contém Jogar, Configurar e Sair. Música, efeitos sonoros e o or
 Limitei a busca de fontes apenas no atalho do Android Studio, usando `FONTCONFIG_FILE`. O log do IDE mostrou a interface bloqueada em `FontMgrKt._nDefault`, a mesma pilha descrita pela JetBrains para travamentos no carregamento de fontes no Linux. A configuração por aplicativo evita alterar o cache e as fontes usados pelas outras IDEs. Reavaliar a configuração se uma atualização do IDE ou a correção do cache padrão eliminar o travamento.
 
 Centralizei essa configuração em `~/.config/JetBrains/fontconfig/fonts.conf` para os quatro atalhos Snap da máquina. Cada atalho define `FONTCONFIG_FILE` para seu processo. Isso permite manter um arquivo e um cache compartilhados entre as IDEs, com alcance limitado aos atalhos configurados.
+
+## 2026-12-11 — Pilotagem selecionável e áudio do lançamento
+
+A escolha de pilotagem é salva junto das outras preferências. Joystick é o padrão e também é usado durante a partida se Sensores estiver selecionado e o aparelho não oferecer um sensor compatível. O joystick responde ao deslocamento do primeiro dedo a partir do ponto de toque. Touch usa o tamanho da própria área de jogo para manter as proporções das zonas em diferentes telas. Em ambos os modos, soltar o dedo zera a velocidade aplicada pelo toque. Sensores preserva a calibração do protótipo. A precisão e o conforto dos três modos ainda precisam de validação em telefones físicos.
+
+Restaurei os quatro arquivos usados no menu e no voo das fases atuais, com os mesmos bytes da versão 1.0. O efeito `explode.ogg` original é WAV, então foi empacotado como `explode.wav`. O toque de troca de nave e os créditos têm eventos próprios no original e serão retomados nessas telas. O hiperespaço usa a música de voo.

@@ -84,3 +84,10 @@
 - Configurei os atalhos Snap do Android Studio, PhpStorm, WebStorm e DataGrip para usar `~/.config/JetBrains/fontconfig/fonts.conf` e o cache `fontconfig-jetbrains`. Conferi os quatro arquivos de atalho e a resolução de fontes no Fontconfig. A abertura de projetos nas três IDEs adicionais ainda precisa ser testada.
 - Removi do menu o atalho `PHP Storm (Local)` após confirmar que o executável havia sido removido. Conferi que os quatro favoritos do Zorin usam os atalhos Snap atualizados.
 - Validei `:app:assembleDebug` em uma cópia limpa com o Gradle Wrapper 8.13 e o Android Gradle Plugin 8.13.2 e verifiquei a assinatura do APK. As opções de uma tentativa de migração, presentes no `android/gradle.properties` local, ficaram fora do commit porque o build funcionou sem elas.
+
+### 2026-12-11 — Áudio do lançamento e pilotagem selecionável
+
+- Restaurei `audiomenu.ogg`, `mjogo.ogg`, `tiro.wav` e `explode.ogg`, cujo conteúdo é WAV. Os quatro arquivos no APK têm os mesmos hashes do [inventário do instalador](Original%20Mini%20Nave/documentacao/Instalador%201.0.tsv). Removi o som sintetizado do salto e deixei os sons de troca de nave e créditos para seus eventos originais.
+- Adicionei **Pilotagem** às configurações de `MainActivity`. `FlightView` traduz joystick flutuante e toque por zonas em velocidade. O modo padrão e a alternativa na falta de sensores são joystick. `TiltInput` continua responsável pela calibração e só registra sensores durante a partida nesse modo.
+- Verifiquei lint, assinatura e, por teste instrumentado no Pixel 9 Pro XL virtual, as preferências, o joystick, as zonas de toque, a ativação e a recalibração dos sensores, a troca das faixas e a reprodução dos efeitos. A avaliação da pilotagem e dos volumes em aparelhos físicos ficou no [TODO.md](TODO.md).
+- Confirmei que a música ouvida no desktop vinha do Mini Nave que ficou em primeiro plano no Android virtual após o teste. Ao voltar para a tela inicial do emulador, o Android registrou o player em estado pausado. Encerrei a instância do jogo e confirmei que a reprodução parou.

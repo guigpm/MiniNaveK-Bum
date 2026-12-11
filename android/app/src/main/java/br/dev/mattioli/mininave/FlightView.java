@@ -52,8 +52,11 @@ final class FlightView extends View {
     private float scale = 1;
     private float left, top, clock, warp;
     private long lastFrame;
-    private boolean running, touchMode, dragging;
-    private float touchX, touchY;
+    private boolean running;
+    private ControlMode controls = ControlMode.JOYSTICK;
+    private int touchPointer = -1;
+    private float touchHorizontal, touchVertical;
+    private float joystickX, joystickY, joystickDx, joystickDy, joystickRadius;
 
     FlightView(Context context, TiltInput tilt, GameAudio audio, Runnable onResult) {
         super(context);
@@ -118,15 +121,15 @@ final class FlightView extends View {
         return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888);
     }
 
-    void resume(boolean useTouch) {
-        touchMode = useTouch;
+    void resume() {
         lastFrame = 0;
         running = true;
         invalidate();
     }
 
     void pause() {
-        running = dragging = false;
+        running = false;
+        stopTouch();
         lastFrame = 0;
     }
 
@@ -135,21 +138,26 @@ final class FlightView extends View {
         invalidate();
     }
 
+    void setControls(ControlMode mode) {
+        controls = mode;
+        stopTouch();
+    }
+
     void showMenu(boolean options) {
         scene = options ? Scene.OPTIONS : Scene.MENU;
-        dragging = false;
+        stopTouch();
         audio.playTheme(false);
         invalidate();
     }
 
     void startGame() {
         flight.reset();
-        dragging = false;
         audio.playTheme(true);
         startWarp();
     }
 
     private void startWarp() {
+        stopTouch();
         scene = Scene.WARP;
         warp = 0;
         invalidate();
@@ -165,8 +173,8 @@ final class FlightView extends View {
         if (scene != Scene.FLIGHT) return;
         int previousShots = flight.shotsFired;
         int previousImpacts = flight.impacts;
-        float horizontal = touchMode ? touchDirection(touchX, flight.x) : tilt.horizontal;
-        float vertical = touchMode ? touchDirection(touchY, flight.y) : tilt.vertical;
+        float horizontal = controls == ControlMode.SENSORS ? tilt.horizontal : touchHorizontal;
+        float vertical = controls == ControlMode.SENSORS ? tilt.vertical : touchVertical;
         flight.step(seconds, horizontal, vertical);
         if (flight.shotsFired != previousShots) audio.fire();
         if (flight.impacts != previousImpacts) audio.impact();
@@ -174,6 +182,7 @@ final class FlightView extends View {
             flight.advance();
             startWarp();
         } else if (flight.result != Flight.Result.ACTIVE) {
+            stopTouch();
             scene = Scene.RESULT;
             post(onResult);
         }
@@ -181,9 +190,11 @@ final class FlightView extends View {
 
     @Override
     protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
+        stopTouch();
         scale = Math.min(width / Flight.WIDTH, height / Flight.HEIGHT);
         left = (width - Flight.WIDTH * scale) / 2;
         top = (height - Flight.HEIGHT * scale) / 2;
+        joystickRadius = Math.min(48 * getResources().getDisplayMetrics().density, width * .14f);
     }
 
     @Override
@@ -221,6 +232,9 @@ final class FlightView extends View {
             }
         }
         canvas.restore();
+        if (scene == Scene.FLIGHT && controls == ControlMode.JOYSTICK && touchPointer != -1) {
+            drawJoystick(canvas);
+        }
 
         if (running && scene != Scene.RESULT) postInvalidateOnAnimation();
     }
@@ -342,24 +356,61 @@ final class FlightView extends View {
         canvas.drawBitmap(bitmap, null, destination, sprites);
     }
 
-    private float touchDirection(float target, float current) {
-        return dragging ? Flight.clamp((target-current)/32, -1, 1) : 0;
+    private void drawJoystick(Canvas canvas) {
+        paint.setColor(0x90a9b6cf);
+        canvas.drawCircle(joystickX, joystickY, joystickRadius + 2, paint);
+        paint.setColor(0xd21b293f);
+        canvas.drawCircle(joystickX, joystickY, joystickRadius, paint);
+        paint.setColor(ACCENT);
+        canvas.drawCircle(joystickX + joystickDx, joystickY + joystickDy, joystickRadius * .36f, paint);
+    }
+
+    private void updateTouch(float x, float y) {
+        if (controls == ControlMode.JOYSTICK) {
+            float dx = x - joystickX;
+            float dy = y - joystickY;
+            float distance = (float) Math.hypot(dx, dy);
+            float limit = Math.max(joystickRadius, distance);
+            touchHorizontal = dx / limit;
+            touchVertical = dy / limit;
+            joystickDx = touchHorizontal * joystickRadius * .64f;
+            joystickDy = touchVertical * joystickRadius * .64f;
+        } else {
+            touchHorizontal = touchVertical = 0;
+            if (x < 0 || x >= getWidth() || y < 0 || y >= getHeight()) return;
+            if (y < getHeight() * .15f) touchVertical = -1;
+            else if (y >= getHeight() * .85f) touchVertical = 1;
+            else touchHorizontal = x < getWidth() * .5f ? -1 : 1;
+        }
+    }
+
+    private void stopTouch() {
+        touchPointer = -1;
+        touchHorizontal = touchVertical = joystickDx = joystickDy = 0;
     }
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        if (!touchMode || scene != Scene.FLIGHT || scale == 0) return false;
+        if (controls == ControlMode.SENSORS || scene != Scene.FLIGHT || joystickRadius <= 0) return false;
+        int index = event.getActionIndex();
         switch (event.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
-                dragging = true;
-                touchX = (event.getX()-left)/scale;
-                touchY = (event.getY()-top)/scale;
+            case MotionEvent.ACTION_DOWN -> {
+                touchPointer = event.getPointerId(index);
+                joystickX = event.getX(index);
+                joystickY = event.getY(index);
+                updateTouch(joystickX, joystickY);
             }
-            case MotionEvent.ACTION_UP -> {
-                dragging = false;
-                performClick();
+            case MotionEvent.ACTION_MOVE -> {
+                int pointerIndex = event.findPointerIndex(touchPointer);
+                if (pointerIndex >= 0) updateTouch(event.getX(pointerIndex), event.getY(pointerIndex));
             }
-            case MotionEvent.ACTION_CANCEL -> dragging = false;
+            case MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                if (event.getPointerId(index) == touchPointer) {
+                    stopTouch();
+                    performClick();
+                }
+            }
+            case MotionEvent.ACTION_CANCEL -> stopTouch();
         }
         return true;
     }

@@ -1,8 +1,12 @@
 # Mini Nave K-Bum no Android
 
-Protótipo jogável das fases 1 e 2 em retrato. **Jogar** abre o hiperespaço e começa o voo. A nave dispara automaticamente e o movimento vem da inclinação do celular. Segure-o na posição em que deseja jogar e toque em **Recalibrar**. Em dispositivos sem sensores de movimento, arraste para pilotar.
+Protótipo jogável das fases 1 e 2 em retrato. **Jogar** abre o hiperespaço e começa o voo. A nave dispara automaticamente. Em **Configurar → Pilotagem**, escolha como mover a nave.
 
-Em **Configurar**, ajuste separadamente a música, os efeitos sonoros e os efeitos gráficos. O nível gráfico **0** usa imagens fixas para as estrelas, os rastros e a propulsão. **100** libera o limite de partículas do protótipo. As preferências são salvas no aparelho.
+- **Joystick** é o padrão. Toque no campo de jogo para criar o controle naquela posição. Arraste para mover e solte para parar e esconder o joystick.
+- **Touch** usa as zonas do campo. Segure os 15% superiores para avançar e os 15% inferiores para recuar. Nos 70% centrais, segure a metade esquerda ou direita para mover para o lado correspondente.
+- **Sensores** reage à inclinação do celular. Abaixe a borda esquerda ou direita para mover para aquele lado. Abaixe a borda superior para avançar e levante-a para recuar. Use **Recalibrar** na posição de jogo. Se o aparelho não tiver sensores compatíveis, a partida usa o joystick.
+
+Em **Configurar**, ajuste separadamente a música, os efeitos sonoros e os efeitos gráficos. A versão usa as músicas de menu e voo e os efeitos de tiro e explosão do Mini Nave K-Bum 1.0. O nível gráfico **0** usa imagens fixas para as estrelas, os rastros e a propulsão. **100** libera o limite de partículas do protótipo. As preferências são salvas no aparelho.
 
 ## Abrir no Android Studio
 

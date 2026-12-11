@@ -10,3 +10,9 @@
 - Validei o APK assinado de depuração no emulador API 35. Conferi menus, ajuste e persistência dos três níveis, abertura em hiperespaço com 0% e 100%, entrada na fase 1 e saída pelo menu. As capturas locais estão em `.android-local/evidencias/remodel/`.
 - Validei as cinco malhas com índices válidos, faces sem degeneração e arestas fechadas. Na simulação, conferi as 138 e 210 entradas dos FMPs, a fase 1 sem chefe, os pontos e vidas preservados para a fase 2, os seis disparos alternados e o encerramento após derrotar o chefe.
 - Retomada: jogar as fases completas em um celular para ajustar a dificuldade, o áudio e os limites de partículas. Começar a fase 3 pela MiniNave 2 e pela definição da transição de cenário depois desse teste.
+
+## 2026-12-11 — Áudio original e modos de pilotagem
+
+- Restaurei as músicas originais de menu e voo e os efeitos de tiro e explosão. Mantive os níveis de volume independentes.
+- Adicionei Joystick flutuante como padrão, Touch com quatro zonas e Sensores com recalibração. O modo escolhido é salvo em Configurar.
+- No emulador Pixel 9 Pro XL, verifiquei as preferências, a origem e a liberação do joystick, as quatro direções do Touch, a ativação e a recalibração de Sensores e a reprodução dos quatro recursos de áudio. Falta testar a ergonomia e os sensores em um celular físico.

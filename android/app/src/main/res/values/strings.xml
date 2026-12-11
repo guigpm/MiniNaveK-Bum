@@ -2,8 +2,14 @@
     <string name="app_name">Mini Nave K-Bum</string>
     <string name="recenter">Recalibrar</string>
     <string name="play_again">Jogar de novo</string>
+    <string name="control_title">Pilotagem</string>
+    <string name="control_sensors">Sensores</string>
+    <string name="control_joystick">Joystick</string>
+    <string name="control_touch">Touch</string>
     <string name="tilt">Incline o celular para pilotar</string>
-    <string name="no_sensor">Sensor indisponível · controle por arraste</string>
+    <string name="joystick_hint">Toque e arraste para pilotar</string>
+    <string name="touch_hint">Segure o topo, a base ou uma lateral</string>
+    <string name="no_sensor">Sensores indisponíveis · joystick ativo</string>
     <string name="setting_level">%1$s   %2$d%%</string>
     <string name="particle_limit">Limite de partículas: %1$d%%</string>
     <string name="fixed_effects">Imagens fixas</string>

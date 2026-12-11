@@ -15,6 +15,8 @@ import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -36,6 +38,7 @@ public final class MainActivity extends Activity {
     private FrameLayout overlay;
     private FlightView game;
     private Page page;
+    private ControlMode controls;
     private boolean hasSensor;
     private int music, effects, particles;
 
@@ -46,6 +49,7 @@ public final class MainActivity extends Activity {
         music = preferences.getInt("musica", 55);
         effects = preferences.getInt("efeitos", 65);
         particles = preferences.getInt("particulas", 70);
+        controls = ControlMode.fromPreference(preferences.getString("controle", null));
         tilt = new TiltInput(getSystemService(SensorManager.class));
         audio = new GameAudio(this);
         audio.volumes(music, effects);
@@ -75,10 +79,12 @@ public final class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        hasSensor = tilt.start(getWindowManager().getDefaultDisplay().getRotation());
-        if (page == Page.GAME) show(Page.GAME);
         audio.resume();
-        game.resume(!hasSensor);
+        game.resume();
+        if (page == Page.GAME) {
+            startControls();
+            show(Page.GAME);
+        }
     }
 
     @Override
@@ -102,6 +108,7 @@ public final class MainActivity extends Activity {
     }
 
     private void show(Page next) {
+        if (page == Page.GAME && next != Page.GAME) tilt.stop();
         page = next;
         overlay.removeAllViews();
         switch (page) {
@@ -119,9 +126,15 @@ public final class MainActivity extends Activity {
     }
 
     private void play() {
-        tilt.recenter();
+        startControls();
         game.startGame();
         show(Page.GAME);
+    }
+
+    private void startControls() {
+        hasSensor = controls == ControlMode.SENSORS
+                && tilt.start(getWindowManager().getDefaultDisplay().getRotation());
+        game.setControls(controls == ControlMode.SENSORS && !hasSensor ? ControlMode.JOYSTICK : controls);
     }
 
     private void showMainMenu() {
@@ -152,6 +165,7 @@ public final class MainActivity extends Activity {
         TextView title = label("Configurações", 27, LIGHT);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         options.addView(title);
+        addControlChoices(options);
         addSlider(options, "Música", music, value -> {
             music = value;
             save("musica", value);
@@ -173,6 +187,32 @@ public final class MainActivity extends Activity {
         FrameLayout.LayoutParams position = new FrameLayout.LayoutParams(MATCH, WRAP, Gravity.CENTER);
         position.setMargins(dp(25), dp(12), dp(25), dp(12));
         overlay.addView(scroll, position);
+    }
+
+    private void addControlChoices(LinearLayout options) {
+        LinearLayout.LayoutParams heading = new LinearLayout.LayoutParams(MATCH, WRAP);
+        heading.topMargin = dp(18);
+        options.addView(label(getString(R.string.control_title), 15, LIGHT), heading);
+        RadioGroup choices = new RadioGroup(this);
+        choices.setOrientation(LinearLayout.VERTICAL);
+        TextView hint = label(getString(controls.hint), 12, MUTED);
+        for (ControlMode mode : ControlMode.values()) {
+            RadioButton choice = new RadioButton(this);
+            choice.setId(View.generateViewId());
+            choice.setText(mode.label);
+            choice.setTextColor(LIGHT);
+            choice.setButtonTintList(ColorStateList.valueOf(ACCENT));
+            choice.setMinHeight(dp(48));
+            choices.addView(choice, new RadioGroup.LayoutParams(MATCH, WRAP));
+            if (mode == controls) choices.check(choice.getId());
+            choice.setOnClickListener(view -> {
+                controls = mode;
+                preferences.edit().putString("controle", mode.name()).apply();
+                hint.setText(mode.hint);
+            });
+        }
+        options.addView(choices);
+        options.addView(hint);
     }
 
     private void addSlider(LinearLayout panel, String name, int initial, IntConsumer change, boolean graphics) {
@@ -220,7 +260,8 @@ public final class MainActivity extends Activity {
         bar.setPadding(dp(11), 0, dp(11), 0);
         bar.setBackgroundColor(0xe6080d18);
         if (!result) {
-            TextView hint = label(getString(hasSensor ? R.string.tilt : R.string.no_sensor), 12, MUTED);
+            int hintText = controls == ControlMode.SENSORS && !hasSensor ? R.string.no_sensor : controls.hint;
+            TextView hint = label(getString(hintText), 12, MUTED);
             bar.addView(hint, new LinearLayout.LayoutParams(0, WRAP, 1));
             if (hasSensor) {
                 bar.addView(button(getString(R.string.recenter), false, tilt::recenter),

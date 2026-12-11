@@ -10,7 +10,7 @@ O remake tem como alvo dispositivos móveis e conta com um primeiro protótipo A
 | [MEMORY.md](MEMORY.md) | Estado confirmado, decisões e verificações anteriores. |
 | [TODO.md](TODO.md) | Levantamento do original e decisões pendentes sobre o remake. |
 | [Protótipo Android](android/README.md) | Abertura no Android Studio, emulador, controles e geração do APK. |
-| [Mapa do Android](android/MAP.md) | Entrada do aplicativo, sensores, simulação, FMPs, renderização e build. |
+| [Mapa do Android](android/MAP.md) | Entrada do aplicativo, pilotagem, áudio original, simulação, FMPs, renderização e build. |
 | [Decisões do Android](android/DECISOES.md) | Motivos da escolha de Java, Canvas e Gradle e critérios para revisão. |
 | [Modelos 3D](android/MODELOS.md) | Malhas editáveis e referências da frota das fases 1 e 2. |
 | [Progresso do remake](PROGRESSO.md) | Entregas, validações e instruções para retomar a frente atual. |
