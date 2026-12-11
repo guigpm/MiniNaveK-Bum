@@ -20,6 +20,7 @@ Este é o contexto de projeto enviado aos agentes de IA junto com as instruçõe
 
 ## Onde retomar o trabalho
 
+- Sempre encerre o emulador Android usado na validação após o último teste e confirme que a instância foi encerrada.
 - [AGENTS.md](AGENTS.md) descreve como trabalhar no projeto e registrar mudanças.
 - [README.md](README.md) apresenta os objetivos, a direção visual e o estado do projeto.
 - [MEMORY.md](MEMORY.md) registra decisões e verificações realizadas.

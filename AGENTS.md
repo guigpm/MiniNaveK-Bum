@@ -10,6 +10,7 @@
 
 ## Antes de concluir
 
+- Sempre encerre o emulador Android usado nas validações depois do último teste. Confirme que a instância foi encerrada antes de concluir a tarefa.
 - Mantenha o [README.md](README.md) da raiz atualizado com os objetivos do projeto, o estado atual e as decisões que mudem a direção do remake.
 - Atualize o [CONTEXT.md](CONTEXT.md) quando mudarem os objetivos, a direção, as decisões em vigor ou o estado do projeto. Mantenha o resumo alinhado ao README, à memória e às pendências.
 - Atualize o `MEMORY.md` da raiz com as decisões relevantes, os pontos de entrada afetados, as verificações feitas e o que ficou pendente. Mantenha o resumo atual e preserve o histórico das decisões.
