@@ -5,8 +5,10 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.DashPathEffect;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
@@ -43,10 +45,13 @@ final class FlightView extends View {
     private final ShipMesh[] bosses = new ShipMesh[Flight.LAST_PHASE - 1];
     private final Map<Flight.Kind, ShipMesh> opponents = new EnumMap<>(Flight.Kind.class);
     private final Bitmap[] playerShots = new Bitmap[Flight.Ship.values().length];
-    private final Bitmap meteorWall, staticStars, staticWarp, staticExhaust;
+    private final Bitmap meteorWall, staticStars, staticWarp, staticExhaust, beamHeads;
     private final Paint sprites = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint backdrop = new Paint();
+    private final Paint beamPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final DashPathEffect beamWarning = new DashPathEffect(new float[]{8, 7}, 0);
+    private final Rect beamFrame = new Rect();
     private final LinearGradient[] backgrounds = {
             new LinearGradient(0, 0, 320, 640, 0xff202634, 0xff080911, Shader.TileMode.CLAMP),
             new LinearGradient(0, 0, 320, 640, 0xff131e36, 0xff050812, Shader.TileMode.CLAMP),
@@ -67,6 +72,7 @@ final class FlightView extends View {
     private float left, top, clock, warp;
     private long lastFrame;
     private boolean running;
+    private LaserButton laserButton;
     private ControlMode controls = ControlMode.JOYSTICK;
     private int touchPointer = -1;
     private float touchHorizontal, touchVertical;
@@ -96,6 +102,7 @@ final class FlightView extends View {
             staticStars = bitmap("efeitos/estrelas-estaticas.png");
             staticWarp = bitmap("efeitos/hiper-estatico.png");
             staticExhaust = bitmap("efeitos/propulsao-estatica.png");
+            beamHeads = bitmap("efeitos/cabecas-de-nave.png");
             List<List<Flight.Spawn>> stages = new ArrayList<>();
             stages.add(StageMap.prologue());
             for (int phase = 1; phase <= Flight.LAST_PHASE; phase++) stages.add(loadStage(phase));
@@ -210,6 +217,23 @@ final class FlightView extends View {
         button.setTranslationY(Math.max(0, top + 26.5f * scale - size / 2f));
     }
 
+    void setLaserButton(LaserButton button) {
+        laserButton = button;
+        updateLaserButton();
+    }
+
+    void fireSpecial() {
+        if (running && scene == Scene.FLIGHT && flight.fireLaser()) audio.fire();
+        updateLaserButton();
+    }
+
+    private void updateLaserButton() {
+        if (laserButton != null) {
+            boolean visible = scene == Scene.FLIGHT && flight.ship() == Flight.Ship.ALIEN;
+            laserButton.update(visible, flight.laserUses, flight.laserCharge, flight.laserProgress());
+        }
+    }
+
     private void update(float seconds) {
         clock += seconds;
         if (scene == Scene.WARP) {
@@ -255,6 +279,7 @@ final class FlightView extends View {
             float seconds = lastFrame == 0 ? 0 : Math.min(.05f, (now - lastFrame) / 1_000_000_000f);
             lastFrame = now;
             update(seconds);
+            updateLaserButton();
         }
 
         canvas.drawColor(SURFACE);
@@ -283,6 +308,7 @@ final class FlightView extends View {
             }
             case FLIGHT, RESULT -> {
                 drawCombat(canvas);
+                drawSpecials(canvas);
                 drawShip(canvas);
                 drawHud(canvas);
                 if (flight.bossSpeaking()) drawBossTransmission(canvas);
@@ -320,6 +346,50 @@ final class FlightView extends View {
             paint.setColor(0xffffdac6);
             canvas.drawCircle(laser.x, laser.y+3, 2.1f, paint);
         }
+    }
+
+    private void drawSpecials(Canvas canvas) {
+        if (flight.bossBeam == Flight.Beam.CHARGING) {
+            float x = flight.bossBeamX, y = flight.bossBeamY, radius = Flight.BOSS_BEAM_RADIUS;
+            beamPaint.setColor(0x38f19cff);
+            canvas.drawRect(x - radius, y, x + radius, Flight.HEIGHT, beamPaint);
+            beamPaint.setColor(0xfff5b1ff);
+            beamPaint.setPathEffect(beamWarning);
+            beamPaint.setStrokeWidth(2);
+            canvas.drawLine(x - radius, y, x - radius, Flight.HEIGHT, beamPaint);
+            canvas.drawLine(x + radius, y, x + radius, Flight.HEIGHT, beamPaint);
+            beamPaint.setPathEffect(null);
+            drawBeamHead(canvas, x, y, radius, true, false);
+        } else if (flight.bossBeam == Flight.Beam.FIRING) {
+            drawBeam(canvas, flight.bossBeamX, flight.bossBeamY, Flight.HEIGHT, Flight.BOSS_BEAM_RADIUS);
+        }
+        if (flight.laserBurst > 0) drawBeam(canvas, flight.x, flight.y, 0, Flight.LASER_RADIUS);
+    }
+
+    private void drawBeam(Canvas canvas, float x, float y, float end, float radius) {
+        float flicker = .88f + .12f * (float) Math.sin(clock * 48);
+        beamPaint.setColor(0x7db55bff);
+        beamPaint.setStrokeWidth(radius * 2.7f);
+        canvas.drawLine(x, y, x, end, beamPaint);
+        beamPaint.setColor(0xffc28fff);
+        beamPaint.setStrokeWidth(radius * 2 * flicker);
+        canvas.drawLine(x, y, x, end, beamPaint);
+        beamPaint.setColor(0xfffaf0ff);
+        beamPaint.setStrokeWidth(radius * .94f);
+        canvas.drawLine(x, y, x, end, beamPaint);
+        drawBeamHead(canvas, x, y, radius, false, end < y);
+    }
+
+    private void drawBeamHead(Canvas canvas, float x, float y, float radius, boolean charging, boolean upsideDown) {
+        int column = (int) (clock * 15) % 6;
+        int row = charging ? 0 : 1;
+        beamFrame.set(column * beamHeads.getWidth() / 6, row * beamHeads.getHeight() / 4,
+                (column + 1) * beamHeads.getWidth() / 6, (row + 1) * beamHeads.getHeight() / 4);
+        destination.set(x - radius * 1.85f, y - radius * 1.2f, x + radius * 1.85f, y + radius * 1.95f);
+        canvas.save();
+        if (upsideDown) canvas.scale(1, -1, x, y);
+        canvas.drawBitmap(beamHeads, beamFrame, destination, sprites);
+        canvas.restore();
     }
 
     private float sunX() {

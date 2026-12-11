@@ -136,6 +136,7 @@ public final class MainActivity extends Activity {
         if (page == Page.GAME && next != Page.GAME) tilt.stop();
         page = next;
         overlay.removeAllViews();
+        game.setLaserButton(null);
         pauseButton = null;
         boolean modal = next == Page.PAUSED || next == Page.PAUSE_OPTIONS || next == Page.RESULT;
         overlay.setBackgroundColor(modal ? 0xc4080d18 : 0x00000000);
@@ -150,7 +151,10 @@ public final class MainActivity extends Activity {
                 game.showMenu(true);
                 showOptions(Page.MENU);
             }
-            case GAME -> showPauseButton();
+            case GAME -> {
+                showPauseButton();
+                showLaserButton();
+            }
             case PAUSED -> showPauseMenu();
             case PAUSE_OPTIONS -> showOptions(Page.PAUSED);
             case RESULT -> showResultMenu();
@@ -345,6 +349,16 @@ public final class MainActivity extends Activity {
         int size = dp(48);
         overlay.addView(pauseButton, new FrameLayout.LayoutParams(size, size, Gravity.TOP | Gravity.START));
         game.positionPauseButton(pauseButton, size);
+    }
+
+    private void showLaserButton() {
+        LaserButton button = new LaserButton(this);
+        FrameLayout.LayoutParams position = new FrameLayout.LayoutParams(dp(74), dp(74), Gravity.BOTTOM | Gravity.END);
+        position.setMarginEnd(dp(18));
+        position.bottomMargin = dp(18);
+        overlay.addView(button, position);
+        button.setOnClickListener(view -> game.fireSpecial());
+        game.setLaserButton(button);
     }
 
     private void showPauseMenu() {

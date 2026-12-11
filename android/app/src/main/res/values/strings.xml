@@ -36,6 +36,10 @@
     <string name="boss_transmission_title">TRANSMISSÃO DA PATRULHA</string>
     <string name="boss_transmission">Vocês destruíram o próprio planeta. Não serão bem-vindos a outros mundos. Serão eliminados aqui.</string>
     <string name="new_high_score">Novo recorde!</string>
+    <string name="laser_seconds">%1$d s</string>
+    <string name="laser_ready">Pronto</string>
+    <string name="laser_empty">Vazio</string>
+    <string name="laser_description">Laser especial. Cargas restantes %1$d. %2$s.</string>
     <string name="record_name">Seu nome</string>
     <string name="record_name_required">Digite seu nome.</string>
     <string name="save_high_score">Salvar recorde</string>

@@ -13,8 +13,12 @@ final class Flight {
     private static final float SHIP_SPEED = 270;
     private static final float BOSS_INTRO_SECONDS = 5.5f;
     private static final float BOSS_ENTRY_Y = 115;
+    static final float BOSS_BEAM_RADIUS = 24;
+    static final float LASER_RADIUS = 11;
+    private static final float[] LASER_RECHARGES = {60, 30, 15, 15, 15};
 
     enum Result { ACTIVE, LOST, NEXT_PHASE, CLEARED }
+    enum Beam { IDLE, CHARGING, FIRING }
 
     enum Ship {
         HUMAN(3, 1, 0), HYBRID(3, 2, 0), ALIEN(5, 2, 10);
@@ -107,6 +111,13 @@ final class Flight {
     private float bossShotTime;
     private boolean bossArrived;
     private float bossIntroRemaining;
+    Beam bossBeam = Beam.IDLE;
+    float bossBeamX, bossBeamY;
+    private float bossBeamTimer;
+    private boolean bossBeamHit;
+    int laserUses;
+    float laserCharge, laserBurst;
+    private float laserTick;
 
     Flight(List<List<Spawn>> spawns) {
         stages = new ArrayList<>(spawns);
@@ -145,6 +156,12 @@ final class Flight {
         bank = elapsed = shield = shotTime = bossShotTime = bossIntroRemaining = 0;
         nextWave = bossBurst = 0;
         bossArrived = false;
+        bossBeam = Beam.IDLE;
+        bossBeamTimer = 2.1f;
+        bossBeamHit = false;
+        laserUses = ship() == Ship.ALIEN ? LASER_RECHARGES.length : 0;
+        laserCharge = laserUses > 0 ? LASER_RECHARGES[0] : 0;
+        laserBurst = laserTick = 0;
         result = Result.ACTIVE;
     }
 
@@ -176,6 +193,7 @@ final class Flight {
         }
         moveEnemies(seconds);
         moveShots(seconds);
+        updateLaser(seconds);
         moveHostileShots(seconds);
         if (lives == 0) result = Result.LOST;
         else if (nextWave == waves.size() && enemies.isEmpty()) {
@@ -189,6 +207,34 @@ final class Flight {
 
     boolean bossSpeaking() {
         return bossIntroRemaining > 0;
+    }
+
+    boolean fireLaser() {
+        if (result != Result.ACTIVE || laserUses == 0 || laserCharge > 0) return false;
+        laserUses--;
+        laserCharge = laserUses == 0 ? 0 : LASER_RECHARGES[LASER_RECHARGES.length - laserUses];
+        laserBurst = 1.05f;
+        laserTick = 0;
+        return true;
+    }
+
+    float laserProgress() {
+        return laserUses == 0 ? 0 : 1 - laserCharge / LASER_RECHARGES[LASER_RECHARGES.length - laserUses];
+    }
+
+    private void updateLaser(float seconds) {
+        laserCharge = Math.max(0, laserCharge - seconds);
+        if (laserBurst <= 0) return;
+        laserBurst = Math.max(0, laserBurst - seconds);
+        laserTick -= seconds;
+        if (laserTick > 0) return;
+        laserTick += .12f;
+        for (int i = enemies.size() - 1; i >= 0; i--) {
+            Enemy enemy = enemies.get(i);
+            if (enemy.y <= y && Math.abs(enemy.x - x) <= LASER_RADIUS + enemy.spawn.kind().radius) {
+                hitEnemy(i, 6);
+            }
+        }
     }
 
     private void startBoss() {
@@ -224,7 +270,10 @@ final class Flight {
                 }
                 case CRYWOLVES, TIFIZ, DRAKE, BIZOROX, PURPLE_REAVENS, CHAOS_KNIGHT, AXE -> moveFormation(enemy);
                 case BOSS -> moveBoss(enemy, seconds);
-                case PURSUER -> movePursuer(enemy, seconds);
+                case PURSUER -> {
+                    if (phase == 3) moveWhiteBoss(enemy, seconds);
+                    else movePursuer(enemy, seconds);
+                }
                 case FLAGSHIP -> moveFlagship(enemy, seconds);
             }
             enemy.x = clamp(enemy.x, kind.radius, WIDTH - kind.radius);
@@ -292,6 +341,7 @@ final class Flight {
         if (enemy.strength > 0) return;
         Kind kind = enemy.spawn.kind();
         points += kind.isBoss() ? BOSS_POINTS[phase - 2] : kind.points;
+        if (kind.isBoss()) bossBeam = Beam.IDLE;
         enemies.remove(index);
         impacts++;
     }
@@ -319,6 +369,40 @@ final class Flight {
         float targetY = charging ? clamp(y + 15, BOSS_ENTRY_Y, HEIGHT - boss.spawn.kind().radius) : BOSS_ENTRY_Y;
         boss.x += clamp((x - boss.x) * 2, -speed, speed) * seconds;
         boss.y += clamp(targetY - boss.y, -speed * 1.6f * seconds, speed * seconds);
+    }
+
+    private void moveWhiteBoss(Enemy boss, float seconds) {
+        if (enterBoss(boss, seconds)) return;
+        bossBeamTimer -= seconds;
+        switch (bossBeam) {
+            case IDLE -> {
+                boss.x += clamp((x - boss.x) * 2, -98, 98) * seconds;
+                if (bossBeamTimer <= 0) {
+                    bossBeam = Beam.CHARGING;
+                    bossBeamX = clamp(boss.x, Kind.PURSUER.radius, WIDTH - Kind.PURSUER.radius);
+                    bossBeamY = boss.y + 24;
+                    bossBeamTimer = 1.35f;
+                }
+            }
+            case CHARGING -> {
+                if (bossBeamTimer <= 0) {
+                    bossBeam = Beam.FIRING;
+                    bossBeamTimer = 1.05f;
+                    bossBeamHit = false;
+                }
+            }
+            case FIRING -> {
+                if (!bossBeamHit && shield == 0 && y >= bossBeamY
+                        && Math.abs(x - bossBeamX) <= BOSS_BEAM_RADIUS + SHIP_RADIUS) {
+                    damage();
+                    bossBeamHit = true;
+                }
+                if (bossBeamTimer <= 0) {
+                    bossBeam = Beam.IDLE;
+                    bossBeamTimer = 3.2f;
+                }
+            }
+        }
     }
 
     private void moveFlagship(Enemy boss, float seconds) {
