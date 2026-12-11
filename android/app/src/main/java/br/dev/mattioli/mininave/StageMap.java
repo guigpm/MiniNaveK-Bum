@@ -14,6 +14,19 @@ final class StageMap {
     private static final int MPHD = 0x4d504844;
     private static final int BODY = 0x424f4459;
 
+    static Flight.Kind[] squadrons(int phase) {
+        return switch (phase) {
+            case 1, 2 -> new Flight.Kind[]{Flight.Kind.MARCO};
+            case 3 -> new Flight.Kind[]{Flight.Kind.CRYWOLVES, Flight.Kind.TIFIZ};
+            case 4 -> new Flight.Kind[]{Flight.Kind.DRAKE};
+            case 5 -> new Flight.Kind[]{Flight.Kind.DRAKE, Flight.Kind.BIZOROX};
+            case 6 -> new Flight.Kind[]{Flight.Kind.PURPLE_REAVENS};
+            case 7 -> new Flight.Kind[]{Flight.Kind.PURPLE_REAVENS, Flight.Kind.CHAOS_KNIGHT};
+            case 8 -> new Flight.Kind[]{Flight.Kind.CHAOS_KNIGHT, Flight.Kind.AXE};
+            default -> throw new IllegalArgumentException("Fase sem esquadrão: " + phase);
+        };
+    }
+
     static List<Flight.Spawn> prologue() {
         int[][] lanesByWave = {{2}, {0, 4}, {1, 3}, {0, 1, 2}, {2, 3, 4}, {0, 2, 4}, {1, 2, 4}, {0, 2, 3}};
         List<Flight.Spawn> waves = new ArrayList<>();

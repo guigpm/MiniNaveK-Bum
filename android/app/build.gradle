@@ -7,16 +7,14 @@ def prototypeAssets = layout.buildDirectory.dir('generated/prototypeAssets')
 def copyPrototypeAssets = tasks.register('copyPrototypeAssets', Sync) {
     into(prototypeAssets)
     from(legacy.dir('graficos')) {
-        include 'tiro_nave.png', 'meteoro1.png'
+        include 'tiro_nave.png', 'tiro_nave2.png', 'tiro_nave3.png', 'meteoro1.png'
         into 'sprites'
     }
-    from(legacy.dir('Fases/Fase1')) {
-        include 'Flux.FMP', 'Marco.FMP', 'meteoros.FMP'
-        into 'fase1'
-    }
-    from(legacy.dir('Fases/Fase2')) {
-        include 'Flux.FMP', 'Marco.FMP', 'meteoros.FMP'
-        into 'fase2'
+    (1..8).each { phase ->
+        from(legacy.dir("Fases/Fase${phase}")) {
+            include '*.FMP'
+            into "fase${phase}"
+        }
     }
 }
 

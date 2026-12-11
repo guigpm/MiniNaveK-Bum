@@ -7,7 +7,9 @@ final class StoryProgress {
         DEPARTURE(-1, R.string.story_departure_title, R.string.story_departure),
         ASTEROIDS(0, R.string.story_asteroids_title, R.string.story_asteroids),
         CONTACT(1, R.string.story_contact_title, R.string.story_contact),
-        EXILE(2, R.string.story_exile_title, R.string.story_exile);
+        EXILE(2, R.string.story_exile_title, R.string.story_exile),
+        HYBRID(3, R.string.story_hybrid_title, R.string.story_hybrid),
+        ALIEN(6, R.string.story_alien_title, R.string.story_alien);
 
         final int phase;
         final int title;
@@ -34,6 +36,13 @@ final class StoryProgress {
     boolean complete(int phase) {
         if (phase <= preferences.getInt(LAST_COMPLETED, -1)) return false;
         preferences.edit().putInt(LAST_COMPLETED, phase).apply();
-        return phase <= Chapter.EXILE.phase;
+        for (Chapter chapter : Chapter.values()) {
+            if (chapter.phase == phase) return true;
+        }
+        return false;
+    }
+
+    void reset() {
+        preferences.edit().remove(LAST_COMPLETED).apply();
     }
 }

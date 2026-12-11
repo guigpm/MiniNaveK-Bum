@@ -1,6 +1,7 @@
 package br.dev.mattioli.mininave;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
@@ -247,12 +248,25 @@ public final class MainActivity extends Activity {
             save("particulas", value);
             game.setEffects(value);
         }, true);
+        addButton(options, getString(R.string.reset_progress), false, this::confirmResetProgress);
         addButton(options, "Voltar", true, () -> show(returnPage));
 
         scroll.addView(options, new ScrollView.LayoutParams(MATCH, WRAP));
         FrameLayout.LayoutParams position = new FrameLayout.LayoutParams(MATCH, WRAP, Gravity.CENTER);
         position.setMargins(dp(25), dp(12), dp(25), dp(12));
         overlay.addView(scroll, position);
+    }
+
+    private void confirmResetProgress() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.reset_progress)
+                .setMessage(R.string.reset_progress_message)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.reset_progress_action, (dialog, which) -> {
+                    storyProgress.reset();
+                    highScores.reset();
+                    Toast.makeText(this, R.string.reset_progress_done, Toast.LENGTH_SHORT).show();
+                }).show();
     }
 
     private void addControlChoices(LinearLayout options) {

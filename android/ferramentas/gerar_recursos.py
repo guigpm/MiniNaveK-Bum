@@ -16,6 +16,8 @@ PALETTE = {
     "lima": "9bd542", "flux": "348b78", "cupula": "72a7ff",
     "verde": "339259", "asa": "234840", "turquesa": "48d4bd",
     "cinza": "736a67", "alarme": "f19566",
+    "ceramica": "e0e9ec", "cobalto": "376aca", "violeta": "844caa",
+    "ouro": "d1a64b", "ferrugem": "a2483f", "bronze": "986b45",
 }
 
 
@@ -148,11 +150,65 @@ def create_fleet():
                (.29,.87),(-.40,.80),(-.89,.30)], -.25, .43, "cinza", "cinza", .28)
     for model in (player, flux, marco, boss, rock):
         model.write()
+    create_later_fleet()
     definitions = []
     for name, color in PALETTE.items():
         rgb = " ".join(f"{int(color[i:i+2], 16)/255:.6f}" for i in (0, 2, 4))
         definitions += [f"newmtl {name}", f"Kd {rgb}", "illum 1", ""]
     (MODELS / "frota.mtl").write_text("\n".join(definitions), encoding="utf-8")
+
+
+def create_later_fleet():
+    hybrid = Mesh("mininave-2")
+    alien = Mesh("mininave-3")
+    for side in (-1, 1):
+        tag = "esq" if side < 0 else "dir"
+        hybrid.solid(f"asa_{tag}", mirrored([(.16,-.37),(.67,-.54),(.98,-.22),(1,.37),(.62,.78),(.24,.58)], side),
+                     0, .23, "titanio", "ambar")
+        hybrid.solid(f"liga_{tag}", mirrored([(.35,-.52),(.59,-.70),(.76,-.38),(.74,.17),(.59,.43),(.40,.29)], side),
+                     .18, .37, "asa", "turquesa")
+        hybrid.disc(f"motor_{tag}", .43*side, .51, .15, .22, .14, .33, "grafite", "reator", 8)
+        alien.solid(f"delta_{tag}", mirrored([(.13,-.68),(.80,.13),(1,.42),(.61,.74),(.27,.59)], side),
+                    0, .29, "bronze", "ambar")
+        alien.solid(f"lançador_{tag}", mirrored([(.17,-1),(.31,-.91),(.47,.05),(.39,.31),(.22,.09)], side),
+                    .19, .42, "grafite", "turquesa")
+        alien.disc(f"propulsor_{tag}", .48*side, .46, .14, .21, .26, .42, "grafite", "reator", 8)
+    hybrid.solid("fuselagem", [(0,-.99),(.27,-.46),(.31,.39),(.14,.65),(-.14,.65),(-.31,.39),(-.27,-.46)],
+                 .02, .44, "ambar", "painel")
+    hybrid.disc("cabine", 0, -.25, .14, .25, .42, .54, "vidro", "cupula")
+    alien.solid("fuselagem", [(0,-.97),(.33,.10),(.24,.58),(0,.76),(-.24,.58),(-.33,.10)],
+                0, .49, "ferrugem", "painel")
+    alien.disc("núcleo", 0, .01, .17, .29, .47, .64, "asa", "turquesa")
+    hybrid.write()
+    alien.write()
+
+    # Silhuetas e cores dos respectivos quadros históricos. O nariz dos inimigos aponta para baixo.
+    profiles = (
+        ("crywolves", [(.18,-.38),(.96,-.65),(.85,-.20),(.56,.04),(.43,.52),(.26,.32)], "cobalto", "ceramica", .10),
+        ("tifiz", [(.20,-.77),(.64,-.71),(.92,-.30),(.90,.45),(.57,.77),(.24,.62)], "cobalto", "vidro", .23),
+        ("drake", [(.18,-.41),(.71,-.65),(.96,-.28),(.82,.26),(.59,.64),(.32,.41)], "ouro", "painel", .16),
+        ("bizorox", [(.24,-.33),(.57,-.42),(.96,.27),(.91,.66),(.60,.79),(.43,.31)], "bronze", "ouro", .22),
+        ("purple-reavens", [(.28,-.20),(.50,-.55),(.77,-.43),(.93,.24),(.57,.69),(.31,.57)], "violeta", "lima", .15),
+        ("chaos-knight", [(.17,-.49),(.34,-.82),(.71,-.90),(.79,-.38),(.52,.34),(.28,.16)], "titanio", "ceramica", .13),
+        ("axe", [(.20,-.56),(.83,-.63),(1,-.30),(.76,.29),(.63,.79),(.32,.63)], "grafite", "ferrugem", .26),
+        ("chefe-3", [(.23,-.57),(.61,-.91),(.94,-.77),(.85,-.06),(.65,.84),(.39,.63)], "cobalto", "ceramica", .17),
+        ("chefe-4", [(.26,-.41),(.54,-.70),(.90,-.62),(1,.30),(.63,.72),(.35,.52)], "asa", "titanio", .29),
+        ("chefe-5", [(.19,-.26),(.92,-.88),(1,-.65),(.66,.07),(.52,.80),(.32,.60)], "ferrugem", "ouro", .13),
+        ("chefe-6", [(.25,-.51),(.50,-.68),(.94,-.43),(.94,.43),(.68,.85),(.35,.56)], "verde", "titanio", .29),
+        ("chefe-7", [(.22,-.38),(.49,-.67),(.72,-.51),(.97,-.20),(.94,.28),(.57,.46),(.33,.35)], "ceramica", "ouro", .20),
+        ("chefe-8", [(.18,-.43),(.57,-.66),(.94,-.82),(1,.37),(.76,.68),(.32,.66)], "grafite", "ferrugem", .36),
+    )
+    for name, outline, hull, trim, thickness in profiles:
+        aircraft = Mesh(name)
+        aircraft.solid("casco", [(0,-.88),(.29,-.59),(.37,.22),(.25,.66),(0,.98),(-.25,.66),
+                                  (-.37,.22),(-.29,-.59)], 0, thickness+.21, hull, trim)
+        aircraft.disc("cabine", 0, .38, .15, .22, thickness+.19, thickness+.34, "grafite", "vidro", 8)
+        for side in (-1, 1):
+            tag = "esq" if side < 0 else "dir"
+            aircraft.solid(f"asa_{tag}", mirrored(outline, side), 0, thickness, hull, trim)
+            aircraft.disc(f"motor_{tag}", side*.27, -.48, .088, .13, thickness, thickness+.13,
+                          "grafite", "reator", 6)
+        aircraft.write()
 
 
 def png(path, width, height, pixels):

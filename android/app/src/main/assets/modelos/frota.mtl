@@ -53,3 +53,27 @@ illum 1
 newmtl alarme
 Kd 0.945098 0.584314 0.400000
 illum 1
+
+newmtl ceramica
+Kd 0.878431 0.913725 0.925490
+illum 1
+
+newmtl cobalto
+Kd 0.215686 0.415686 0.792157
+illum 1
+
+newmtl violeta
+Kd 0.517647 0.298039 0.666667
+illum 1
+
+newmtl ouro
+Kd 0.819608 0.650980 0.294118
+illum 1
+
+newmtl ferrugem
+Kd 0.635294 0.282353 0.247059
+illum 1
+
+newmtl bronze
+Kd 0.596078 0.419608 0.270588
+illum 1

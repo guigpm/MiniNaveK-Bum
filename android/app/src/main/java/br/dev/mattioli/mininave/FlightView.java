@@ -18,7 +18,6 @@ import android.view.View;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -40,17 +39,26 @@ final class FlightView extends View {
     private final IntConsumer onPhaseComplete;
     private final Flight flight;
     private final StaticLayout bossTransmission;
-    private final ShipMesh ship;
+    private final ShipMesh[] ships = new ShipMesh[Flight.Ship.values().length];
+    private final ShipMesh[] bosses = new ShipMesh[Flight.LAST_PHASE - 1];
     private final Map<Flight.Kind, ShipMesh> opponents = new EnumMap<>(Flight.Kind.class);
-    private final Bitmap shot, meteorWall, staticStars, staticWarp, staticExhaust;
+    private final Bitmap[] playerShots = new Bitmap[Flight.Ship.values().length];
+    private final Bitmap meteorWall, staticStars, staticWarp, staticExhaust;
     private final Paint sprites = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint backdrop = new Paint();
     private final LinearGradient[] backgrounds = {
             new LinearGradient(0, 0, 320, 640, 0xff202634, 0xff080911, Shader.TileMode.CLAMP),
             new LinearGradient(0, 0, 320, 640, 0xff131e36, 0xff050812, Shader.TileMode.CLAMP),
-            new LinearGradient(340, 0, 0, 640, 0xff26334a, 0xff080b17, Shader.TileMode.CLAMP)
+            new LinearGradient(340, 0, 0, 640, 0xff26334a, 0xff080b17, Shader.TileMode.CLAMP),
+            new LinearGradient(340, 0, 0, 640, 0xff34304a, 0xff0c0c1b, Shader.TileMode.CLAMP),
+            new LinearGradient(0, 0, 340, 640, 0xff3d203e, 0xff15091b, Shader.TileMode.CLAMP),
+            new LinearGradient(0, 0, 340, 640, 0xff432841, 0xff1a0b24, Shader.TileMode.CLAMP),
+            new LinearGradient(340, 0, 0, 640, 0xff382654, 0xff161126, Shader.TileMode.CLAMP),
+            new LinearGradient(0, 0, 320, 640, 0xff123946, 0xff081b25, Shader.TileMode.CLAMP),
+            new LinearGradient(340, 0, 0, 640, 0xff204d4b, 0xff081e23, Shader.TileMode.CLAMP)
     };
+    private static final float[] SUN_DIRECTIONS = {-.74f, -.46f, -.18f, .13f, .64f, .36f, .10f, -.32f, -.09f};
     private final RectF destination = new RectF();
     private final float[][] stars = new float[104][3];
     private Scene scene = Scene.MENU;
@@ -73,17 +81,25 @@ final class FlightView extends View {
         try {
             var assets = context.getAssets();
             var palette = ShipMesh.palette(assets);
-            ship = ShipMesh.load(assets, "mininave-1", palette);
-            opponents.put(Flight.Kind.FLUX, ShipMesh.load(assets, "flux", palette));
-            opponents.put(Flight.Kind.MARCO, ShipMesh.load(assets, "marco", palette));
-            opponents.put(Flight.Kind.METEOR, ShipMesh.load(assets, "meteoro", palette));
-            opponents.put(Flight.Kind.BOSS, ShipMesh.load(assets, "chefe-2", palette));
-            shot = bitmap("sprites/tiro_nave.png");
+            for (int i = 0; i < ships.length; i++) {
+                ships[i] = ShipMesh.load(assets, "mininave-" + (i + 1), palette);
+                String suffix = i == 0 ? "" : Integer.toString(i + 1);
+                playerShots[i] = legacyTransparency(bitmap("sprites/tiro_nave" + suffix + ".png"));
+            }
+            for (Flight.Kind kind : Flight.Kind.values()) {
+                if (!kind.isBoss()) opponents.put(kind, ShipMesh.load(assets, kind.mesh, palette));
+            }
+            for (int i = 0; i < bosses.length; i++) {
+                bosses[i] = ShipMesh.load(assets, "chefe-" + (i + 2), palette);
+            }
             meteorWall = legacyTransparency(bitmap("sprites/meteoro1.png"));
             staticStars = bitmap("efeitos/estrelas-estaticas.png");
             staticWarp = bitmap("efeitos/hiper-estatico.png");
             staticExhaust = bitmap("efeitos/propulsao-estatica.png");
-            flight = new Flight(Arrays.asList(StageMap.prologue(), loadStage(1), loadStage(2)));
+            List<List<Flight.Spawn>> stages = new ArrayList<>();
+            stages.add(StageMap.prologue());
+            for (int phase = 1; phase <= Flight.LAST_PHASE; phase++) stages.add(loadStage(phase));
+            flight = new Flight(stages);
         } catch (IOException error) {
             throw new IllegalStateException("Falha ao carregar os dados do voo.", error);
         }
@@ -112,14 +128,14 @@ final class FlightView extends View {
 
     private List<Flight.Spawn> loadStage(int phase) throws IOException {
         List<Flight.Spawn> waves = new ArrayList<>();
-        loadMap(phase, "Flux.FMP", Flight.Kind.FLUX, waves);
-        loadMap(phase, "Marco.FMP", Flight.Kind.MARCO, waves);
-        loadMap(phase, "meteoros.FMP", Flight.Kind.METEOR, waves);
+        loadMap(phase, Flight.Kind.FLUX, waves);
+        for (Flight.Kind kind : StageMap.squadrons(phase)) loadMap(phase, kind, waves);
+        loadMap(phase, Flight.Kind.METEOR, waves);
         return waves;
     }
 
-    private void loadMap(int phase, String name, Flight.Kind kind, List<Flight.Spawn> waves) throws IOException {
-        try (InputStream input = getContext().getAssets().open("fase" + phase + "/" + name)) {
+    private void loadMap(int phase, Flight.Kind kind, List<Flight.Spawn> waves) throws IOException {
+        try (InputStream input = getContext().getAssets().open("fase" + phase + "/" + kind.map + ".FMP")) {
             StageMap.read(input, kind, waves);
         }
     }
@@ -182,7 +198,7 @@ final class FlightView extends View {
     }
 
     int resultTitle() {
-        return flight.result == Flight.Result.CLEARED ? R.string.sector_cleared : R.string.game_over;
+        return flight.result == Flight.Result.CLEARED ? R.string.campaign_cleared : R.string.game_over;
     }
 
     int score() {
@@ -250,7 +266,7 @@ final class FlightView extends View {
         switch (scene) {
             case MENU, OPTIONS -> {
                 if (scene == Scene.MENU) {
-                    ship.draw(canvas, 180, 258, 92, .65f * (float) Math.sin(clock * .8f),
+                    ships[0].draw(canvas, 180, 258, 92, .65f * (float) Math.sin(clock * .8f),
                             -.22f + .13f * (float) Math.sin(clock * .53f), -.42f);
                 }
             }
@@ -260,6 +276,9 @@ final class FlightView extends View {
                 text(canvas, "HIPERESPAÇO", 180, 291, 27, LIGHT, Paint.Align.CENTER);
                 if (flight.phase == 0) {
                     text(canvas, getContext().getString(R.string.prologue_guide), 180, 321, 15, LIGHT, Paint.Align.CENTER);
+                } else if (flight.phase == 4 || flight.phase == 7) {
+                    text(canvas, getContext().getString(R.string.ship_upgrade, flight.ship().ordinal() + 1),
+                            180, 321, 15, LIGHT, Paint.Align.CENTER);
                 }
             }
             case FLIGHT, RESULT -> {
@@ -283,11 +302,19 @@ final class FlightView extends View {
             Flight.Kind kind = enemy.spawn.kind();
             float bearing = kind == Flight.Kind.METEOR ? flight.elapsed*.62f + enemy.spawn.sprite() : 0;
             float bank = kind == Flight.Kind.FLUX ? enemy.velocityX / 240 : 0;
-            float size = kind == Flight.Kind.BOSS ? 46 : kind.radius * 1.18f;
-            opponents.get(kind).draw(canvas, enemy.x, enemy.y, size, bank, bearing, sun);
+            ShipMesh mesh = kind.isBoss() ? bosses[flight.phase - 2] : opponents.get(kind);
+            mesh.draw(canvas, enemy.x, enemy.y, kind.radius * 1.18f, bank, bearing, sun);
         }
+        Bitmap shot = playerShots[flight.ship().ordinal()];
         for (Flight.Shot laser : flight.shots) image(canvas, shot, laser.x, laser.y, 16, 16);
         for (Flight.Shot laser : flight.hostileShots) {
+            if (flight.phase >= 7) {
+                paint.setColor(flight.phase == 7 ? 0xffb38bff : 0xffff6279);
+                canvas.drawCircle(laser.x, laser.y, 5, paint);
+                paint.setColor(0xffffece8);
+                canvas.drawCircle(laser.x, laser.y, 2.3f, paint);
+                continue;
+            }
             paint.setColor(0xffff826d);
             canvas.drawRoundRect(laser.x-2, laser.y-8, laser.x+2, laser.y+8, 2, 2, paint);
             paint.setColor(0xffffdac6);
@@ -296,7 +323,7 @@ final class FlightView extends View {
     }
 
     private float sunX() {
-        return -.74f + flight.phase * .28f;
+        return SUN_DIRECTIONS[flight.phase];
     }
 
     private void drawSpace(Canvas canvas) {
@@ -349,7 +376,7 @@ final class FlightView extends View {
                 canvas.drawCircle(flight.x+scatter, flight.y+12+age*thrust, 1+age*1.8f, paint);
             }
         }
-        ship.draw(canvas, flight.x, flight.y, 24, flight.bank * .6f, 0, sunX());
+        ships[flight.ship().ordinal()].draw(canvas, flight.x, flight.y, 24, flight.bank * .6f, 0, sunX());
     }
 
     private int budget(int maximum) {
@@ -361,16 +388,17 @@ final class FlightView extends View {
         canvas.drawRect(0, 0, Flight.WIDTH, 53, paint);
         text(canvas, "FASE " + flight.phase, 14, 32, 14, ACCENT, Paint.Align.LEFT);
         text(canvas, Integer.toString(flight.points), 180, 33, 21, LIGHT, Paint.Align.CENTER);
-        for (int i = 0; i < 3; i++) {
+        int maxLives = flight.ship().lives;
+        for (int i = 0; i < maxLives; i++) {
             paint.setColor(i < flight.lives ? ACCENT : 0xff394259);
-            canvas.drawCircle(250 + 16*i, 27, 4.5f, paint);
+            canvas.drawCircle(282 - 16 * (maxLives - 1 - i), 27, 4.5f, paint);
         }
         for (Flight.Enemy enemy : flight.enemies) {
-            if (enemy.spawn.kind() != Flight.Kind.BOSS) continue;
+            if (!enemy.spawn.kind().isBoss()) continue;
             paint.setColor(0xff3e4251);
             canvas.drawRect(107, 53, 253, 57, paint);
             paint.setColor(0xffff826d);
-            canvas.drawRect(107, 53, 107 + 146f*enemy.strength/Flight.Kind.BOSS.strength, 57, paint);
+            canvas.drawRect(107, 53, 107 + 146f * enemy.strength / enemy.maxStrength, 57, paint);
         }
     }
 

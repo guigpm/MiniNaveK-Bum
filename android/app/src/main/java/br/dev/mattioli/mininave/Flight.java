@@ -8,6 +8,7 @@ final class Flight {
     static final float WIDTH = 360;
     static final float HEIGHT = 640;
     static final float SHIP_RADIUS = 16;
+    static final int LAST_PHASE = 8;
     private static final float SHOT_INTERVAL = 0.18f;
     private static final float SHIP_SPEED = 270;
     private static final float BOSS_INTRO_SECONDS = 5.5f;
@@ -15,23 +16,49 @@ final class Flight {
 
     enum Result { ACTIVE, LOST, NEXT_PHASE, CLEARED }
 
-    enum Kind {
-        FLUX(132, 13, 1, 100),
-        MARCO(105, 15, 2, 150),
-        METEOR(145, 15, 3, 50),
-        BOSS(79, 38, 36, 1500);
+    enum Ship {
+        HUMAN(3, 1, 0), HYBRID(3, 2, 0), ALIEN(5, 2, 10);
 
+        final int lives, damage, gunOffset;
+
+        Ship(int lives, int damage, int gunOffset) {
+            this.lives = lives;
+            this.damage = damage;
+            this.gunOffset = gunOffset;
+        }
+    }
+
+    enum Kind {
+        FLUX("Flux", "flux", 132, 13, 1, 100),
+        MARCO("Marco", "marco", 105, 15, 2, 150),
+        METEOR("meteoros", "meteoro", 145, 15, 3, 50),
+        CRYWOLVES("Crywolves", "crywolves", 112, 15, 4, 200),
+        TIFIZ("Tifiz", "tifiz", 107, 16, 3, 250),
+        DRAKE("Drake", "drake", 125, 14, 4, 300),
+        BIZOROX("BizoroX", "bizorox", 108, 17, 5, 350),
+        PURPLE_REAVENS("PurpleReavens", "purple-reavens", 112, 15, 4, 400),
+        CHAOS_KNIGHT("ChaosKnight", "chaos-knight", 120, 16, 6, 450),
+        AXE("Axe", "axe", 106, 18, 8, 500),
+        BOSS(null, null, 79, 38, 36, 1500),
+        PURSUER(null, null, 140, 39, 0, 0),
+        FLAGSHIP(null, null, 105, 57, 0, 0);
+
+        final String map, mesh;
         final float speed;
         final float radius;
         final int strength;
         final int points;
 
-        Kind(float speed, float radius, int strength, int points) {
+        Kind(String map, String mesh, float speed, float radius, int strength, int points) {
+            this.map = map;
+            this.mesh = mesh;
             this.speed = speed;
             this.radius = radius;
             this.strength = strength;
             this.points = points;
         }
+
+        boolean isBoss() { return map == null; }
     }
 
     record Spawn(float time, float x, int sprite, Kind kind) {}
@@ -41,24 +68,30 @@ final class Flight {
         float x;
         float y = -24;
         float velocityX;
+        final int maxStrength;
         int strength;
 
-        Enemy(Spawn spawn) {
+        Enemy(Spawn spawn, int strength) {
             this.spawn = spawn;
             x = spawn.x();
-            strength = spawn.kind().strength;
+            this.strength = maxStrength = strength;
         }
     }
 
     static final class Shot {
-        final float x;
-        float y;
+        final float vx, vy;
+        float x, y;
 
-        Shot(float x, float y) {
+        Shot(float x, float y, float vx, float vy) {
             this.x = x;
             this.y = y;
+            this.vx = vx;
+            this.vy = vy;
         }
     }
+
+    private static final int[] BOSS_STRENGTH = {36, 54, 74, 94, 112, 150, 198};
+    private static final int[] BOSS_POINTS = {1500, 1750, 2200, 2800, 3450, 4000, 10000};
 
     final List<Enemy> enemies = new ArrayList<>();
     final List<Shot> shots = new ArrayList<>();
@@ -82,17 +115,24 @@ final class Flight {
     }
 
     void reset() {
-        lives = 3;
+        phase = 0;
+        lives = Ship.HUMAN.lives;
         points = 0;
         shotsFired = impacts = 0;
-        phase = 0;
         startPhase();
     }
 
     void advance() {
         if (result != Result.NEXT_PHASE) return;
+        Ship previous = ship();
         phase++;
+        if (ship() != previous) lives = ship().lives;
         startPhase();
+    }
+
+    Ship ship() {
+        if (phase >= 7) return Ship.ALIEN;
+        return phase >= 4 ? Ship.HYBRID : Ship.HUMAN;
     }
 
     private void startPhase() {
@@ -124,35 +164,42 @@ final class Flight {
 
         shotTime -= seconds;
         if (shotTime <= 0) {
-            shots.add(new Shot(x, y - SHIP_RADIUS));
+            int offset = ship().gunOffset;
+            shots.add(new Shot(x - offset, y - SHIP_RADIUS, 0, -525));
+            if (offset != 0) shots.add(new Shot(x + offset, y - SHIP_RADIUS, 0, -525));
             shotsFired++;
             shotTime += SHOT_INTERVAL;
         }
         while (nextWave < waves.size() && elapsed >= waves.get(nextWave).time()) {
-            enemies.add(new Enemy(waves.get(nextWave++)));
+            Spawn spawn = waves.get(nextWave++);
+            enemies.add(new Enemy(spawn, spawn.kind().strength));
         }
         moveEnemies(seconds);
         moveShots(seconds);
         moveHostileShots(seconds);
         if (lives == 0) result = Result.LOST;
         else if (nextWave == waves.size() && enemies.isEmpty()) {
-            if (phase < 2) {
-                result = Result.NEXT_PHASE;
-            } else if (bossArrived) {
-                result = Result.CLEARED;
+            if (phase < 2 || bossArrived) {
+                result = phase == stages.size() - 1 ? Result.CLEARED : Result.NEXT_PHASE;
             } else {
-                shots.clear();
-                Enemy boss = new Enemy(new Spawn(elapsed, WIDTH / 2, 0, Kind.BOSS));
-                boss.velocityX = Kind.BOSS.speed;
-                enemies.add(boss);
-                bossArrived = true;
-                bossIntroRemaining = BOSS_INTRO_SECONDS;
+                startBoss();
             }
         }
     }
 
     boolean bossSpeaking() {
         return bossIntroRemaining > 0;
+    }
+
+    private void startBoss() {
+        shots.clear();
+        hostileShots.clear();
+        Kind kind = phase == 2 ? Kind.BOSS : phase < 7 ? Kind.PURSUER : Kind.FLAGSHIP;
+        Enemy boss = new Enemy(new Spawn(elapsed, WIDTH / 2, 0, kind), BOSS_STRENGTH[phase - 2]);
+        boss.velocityX = kind.speed;
+        enemies.add(boss);
+        bossArrived = true;
+        bossIntroRemaining = phase == 2 ? BOSS_INTRO_SECONDS : 0;
     }
 
     private void moveEnemies(float seconds) {
@@ -175,22 +222,56 @@ final class Flight {
                     enemy.x += (enemy.spawn.sprite() % 3 - 1) * 16 * seconds;
                     enemy.y += kind.speed * seconds;
                 }
+                case CRYWOLVES, TIFIZ, DRAKE, BIZOROX, PURPLE_REAVENS, CHAOS_KNIGHT, AXE -> moveFormation(enemy);
                 case BOSS -> moveBoss(enemy, seconds);
+                case PURSUER -> movePursuer(enemy, seconds);
+                case FLAGSHIP -> moveFlagship(enemy, seconds);
             }
             enemy.x = clamp(enemy.x, kind.radius, WIDTH - kind.radius);
             if (enemy.y > HEIGHT + 24) {
                 enemies.remove(i);
             } else if (shield == 0 && near(x, y, enemy.x, enemy.y, SHIP_RADIUS + kind.radius)) {
                 damage();
-                if (kind != Kind.BOSS) enemies.remove(i);
+                if (!kind.isBoss()) enemies.remove(i);
             }
+        }
+    }
+
+    private void moveFormation(Enemy enemy) {
+        float age = elapsed - enemy.spawn.time();
+        float anchor = enemy.spawn.x();
+        enemy.y = -24 + enemy.spawn.kind().speed * age;
+        switch (enemy.spawn.kind()) {
+            case CRYWOLVES -> enemy.y += 18 * (float) Math.sin(age * 3.2f);
+            case TIFIZ -> {
+                enemy.x = anchor + 17 * (float) Math.sin(age * 3.2f);
+                enemy.y += 14 * (float) Math.sin(age * 4);
+            }
+            case DRAKE -> {
+                float lane = anchor < WIDTH / 2 ? WIDTH * .29f : WIDTH * .71f;
+                enemy.x = anchor + (lane - anchor) * Math.min(age / 3, .7f);
+            }
+            case PURPLE_REAVENS -> {
+                enemy.x = anchor + 24 * (float) Math.sin(elapsed * 3.1f);
+                enemy.y += 20 * (float) Math.cos(elapsed * 3.1f);
+            }
+            case CHAOS_KNIGHT -> {
+                float offset = 21 * (float) Math.sin(elapsed * 5.2f);
+                enemy.x = anchor + offset;
+                enemy.y += offset;
+            }
+            case AXE -> {
+                enemy.x = anchor + 34 * (float) Math.sin(elapsed * 3.7f);
+                enemy.y += 20 * (float) Math.cos(elapsed * 3.7f);
+            }
+            default -> { }
         }
     }
 
     private void moveShots(float seconds) {
         for (int i = shots.size() - 1; i >= 0; i--) {
             Shot shot = shots.get(i);
-            shot.y -= 525 * seconds;
+            shot.y += shot.vy * seconds;
             if (shot.y < -10) {
                 shots.remove(i);
                 continue;
@@ -198,15 +279,21 @@ final class Flight {
             for (int j = enemies.size() - 1; j >= 0; j--) {
                 Enemy enemy = enemies.get(j);
                 if (!near(shot.x, shot.y, enemy.x, enemy.y, enemy.spawn.kind().radius + 5)) continue;
-                if (--enemy.strength == 0) {
-                    points += enemy.spawn.kind().points;
-                    enemies.remove(j);
-                    impacts++;
-                }
+                hitEnemy(j, ship().damage);
                 shots.remove(i);
                 break;
             }
         }
+    }
+
+    private void hitEnemy(int index, int amount) {
+        Enemy enemy = enemies.get(index);
+        enemy.strength -= amount;
+        if (enemy.strength > 0) return;
+        Kind kind = enemy.spawn.kind();
+        points += kind.isBoss() ? BOSS_POINTS[phase - 2] : kind.points;
+        enemies.remove(index);
+        impacts++;
     }
 
     private void moveBoss(Enemy boss, float seconds) {
@@ -218,17 +305,58 @@ final class Flight {
         bossShotTime -= seconds;
         if (bossShotTime <= 0) {
             float side = bossBurst % 2 == 0 ? -1 : 1;
-            hostileShots.add(new Shot(boss.x + side * 26, boss.y + 28));
+            hostileShots.add(new Shot(boss.x + side * 26, boss.y + 28, 0, 258));
             bossBurst = (bossBurst + 1) % 6;
             bossShotTime = bossBurst == 0 ? 1.35f : .24f;
         }
     }
 
+    private void movePursuer(Enemy boss, float seconds) {
+        if (enterBoss(boss, seconds)) return;
+        float age = elapsed - boss.spawn.time();
+        float speed = boss.spawn.kind().speed + (phase - 3) * 7;
+        boolean charging = age % 6.4f < 3.6f;
+        float targetY = charging ? clamp(y + 15, BOSS_ENTRY_Y, HEIGHT - boss.spawn.kind().radius) : BOSS_ENTRY_Y;
+        boss.x += clamp((x - boss.x) * 2, -speed, speed) * seconds;
+        boss.y += clamp(targetY - boss.y, -speed * 1.6f * seconds, speed * seconds);
+    }
+
+    private void moveFlagship(Enemy boss, float seconds) {
+        if (enterBoss(boss, seconds)) return;
+        float age = elapsed - boss.spawn.time();
+        boolean finalBoss = phase == LAST_PHASE;
+        boss.x = WIDTH / 2 + (finalBoss ? 76 : 106) * (float) Math.sin(age * .78f);
+        bossShotTime -= seconds;
+        if (bossShotTime > 0) return;
+
+        int rays = finalBoss ? 9 : 5;
+        int gap = finalBoss ? (bossBurst % 2 == 0 ? 2 : 6) : -2;
+        float aim = finalBoss ? .34f * (float) Math.sin(bossBurst * 1.35f)
+                : clamp((float) Math.atan2(x - boss.x, Math.max(80, y - boss.y)), -.48f, .48f);
+        float spread = finalBoss ? .21f : .23f;
+        float speed = finalBoss ? 157 : 151;
+        for (int ray = 0; ray < rays; ray++) {
+            if (ray == gap || ray == gap + 1) continue;
+            float angle = aim + (ray - (rays - 1) * .5f) * spread;
+            hostileShots.add(new Shot(boss.x, boss.y + 38, speed * (float) Math.sin(angle),
+                    speed * (float) Math.cos(angle)));
+        }
+        bossBurst++;
+        bossShotTime = !finalBoss ? .85f : bossBurst % 5 == 0 ? 1f : .56f;
+    }
+
+    private boolean enterBoss(Enemy boss, float seconds) {
+        if (boss.y >= BOSS_ENTRY_Y) return false;
+        boss.y = Math.min(BOSS_ENTRY_Y, boss.y + boss.spawn.kind().speed * seconds);
+        return true;
+    }
+
     private void moveHostileShots(float seconds) {
         for (int i = hostileShots.size() - 1; i >= 0; i--) {
             Shot shot = hostileShots.get(i);
-            shot.y += 258 * seconds;
-            if (shot.y > HEIGHT + 10) {
+            shot.x += shot.vx * seconds;
+            shot.y += shot.vy * seconds;
+            if (shot.y > HEIGHT + 10 || shot.x < -10 || shot.x > WIDTH + 10) {
                 hostileShots.remove(i);
             } else if (shield == 0 && near(shot.x, shot.y, x, y, SHIP_RADIUS + 5)) {
                 hostileShots.remove(i);

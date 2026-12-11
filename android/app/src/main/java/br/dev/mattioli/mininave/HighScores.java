@@ -31,6 +31,12 @@ final class HighScores {
         return Collections.unmodifiableList(entries);
     }
 
+    void reset() {
+        preferences.edit().clear().apply();
+        entries.clear();
+        entries.addAll(DEFAULTS);
+    }
+
     boolean qualifies(int points) {
         return points > entries.get(entries.size() - 1).points();
     }

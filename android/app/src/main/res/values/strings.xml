@@ -6,7 +6,12 @@
     <string name="configure">Configurar</string>
     <string name="leave_match">Sair da partida</string>
     <string name="resume_calibration">Segure o celular na posição de jogo ao continuar.</string>
-    <string name="sector_cleared">Setor concluído</string>
+    <string name="campaign_cleared">Campanha concluída</string>
+    <string name="ship_upgrade">Pronta para o voo · MiniNave %1$d</string>
+    <string name="reset_progress">Reiniciar diário e recordes</string>
+    <string name="reset_progress_message">O Diário de viagem voltará à introdução, e os recordes pessoais serão substituídos pelos seis recordes originais.</string>
+    <string name="reset_progress_action">Reiniciar</string>
+    <string name="reset_progress_done">Diário e recordes restaurados.</string>
     <string name="game_over">Fim de partida</string>
     <plurals name="score_total">
         <item quantity="one">%1$d ponto</item>
@@ -23,6 +28,10 @@
     <string name="story_exile_title">Sem porto de chegada</string>
     <string name="story_exile">Durante a chegada da patrulha, a tripulação conseguiu traduzir a transmissão dos extraterrestres. Os agentes da patrulha haviam acompanhado de longe a guerra e o silêncio da Terra. A decisão dos postos que controlavam aquela rota era impedir a entrada de qualquer nave humana. Para os comandantes, o que aconteceu com a Terra bastava para condenar até quem havia fugido da guerra.\n\nDepois do combate, a MiniNave pediu abrigo a todos os postos no alcance de sua antena. Alguns repetiram a ordem de afastamento. Os demais ficaram em silêncio. A equipe guardou as gravações da Terra e se preparou para procurar, além daquela rota, alguém disposto a ouvir o seu lado.</string>
     <string name="story_unlocked">Novo capítulo disponível no Diário de viagem.</string>
+    <string name="story_hybrid_title">Peças de dois mundos</string>
+    <string name="story_hybrid">As últimas patrulhas vieram mais bem equipadas. Para sobreviver à próxima, precisamos reforçar o casco com o que temos a bordo. Nossa oficina só consegue moldar algumas ligas, então recolhemos peças das naves destruídas e as adaptamos à nossa estrutura.\n\nVamos sair do Sistema Solar em uma nave que carrega tecnologia dos dois lados. Ainda estamos descobrindo para que servem algumas das peças que nos mantêm vivos.</string>
+    <string name="story_alien_title">O casco que construímos</string>
+    <string name="story_alien">Finalmente aprendemos a trabalhar com os materiais que recuperamos. Eram desconhecidos na Terra e em todas as expedições registradas. Agora entendemos por que algumas daquelas naves suportavam tantos impactos.\n\nAprendemos a reproduzir essa resistência e a usar os sistemas com a mesma potência. Olhando para o que construímos, só a tripulação ainda é inteiramente humana.</string>
     <string name="prologue_guide">Destrua ou desvie dos asteroides.</string>
     <string name="boss_transmission_title">TRANSMISSÃO DA PATRULHA</string>
     <string name="boss_transmission">Vocês destruíram o próprio planeta. Não serão bem-vindos a outros mundos. Serão eliminados aqui.</string>
