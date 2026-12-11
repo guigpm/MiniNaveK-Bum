@@ -1,6 +1,36 @@
 <resources>
     <string name="app_name">Mini Nave K-Bum</string>
-    <string name="recenter">Recalibrar</string>
+    <string name="pause_game">Pausar partida</string>
+    <string name="pause_title">Pausa</string>
+    <string name="resume_game">Continuar</string>
+    <string name="configure">Configurar</string>
+    <string name="leave_match">Sair da partida</string>
+    <string name="resume_calibration">Segure o celular na posição de jogo ao continuar.</string>
+    <string name="sector_cleared">Setor concluído</string>
+    <string name="game_over">Fim de partida</string>
+    <plurals name="score_total">
+        <item quantity="one">%1$d ponto</item>
+        <item quantity="other">%1$d pontos</item>
+    </plurals>
+    <string name="high_scores">Recordes</string>
+    <string name="story_title">Diário de viagem</string>
+    <string name="story_departure_title">O último sinal da Terra</string>
+    <string name="story_departure">A MiniNave K-Bum foi construída para estudar o Sistema Solar. Tinha painéis para recarregar as baterias com luz solar, um laboratório e espaço para uma pequena tripulação. Quando a guerra chegou às plataformas em órbita, a equipe abandonou a missão de pesquisa e usou a nave para resgatar quem conseguiu alcançar a estação de lançamento.\n\nDa Terra vieram pedidos de socorro cada vez mais espaçados. O último era uma lista de pessoas que ainda esperavam por resgate. Ao voltar a antena para lá, a tripulação recebeu apenas ruído. Restava pouca água, e o reservatório do motor não sustentaria uma busca sem destino. A equipe apontou a nave para o último depósito de gelo marcado nas cartas de navegação.</string>
+    <string name="story_asteroids_title">Uma rota entre as rochas</string>
+    <string name="story_asteroids">O depósito ficava do outro lado de uma faixa de asteroides. A rota mais longa passava por fora do cinturão, mas gastaria mais propelente do que a nave carregava. Os fragmentos pequenos demais para os sensores apareceram primeiro como pancadas no casco.\n\nA engenheira desmontou o laser de mineração e o prendeu à frente da nave. Em pulsos curtos, ele quebrava as rochas menores sem descarregar todas as baterias. As maiores ainda exigiam manobras. Depois de atravessar, a equipe reforçou a montagem e a manteve como artilharia de bordo. A próxima vez que precisassem abrir caminho, a nave já estaria preparada.</string>
+    <string name="story_contact_title">O sinal que respondeu</string>
+    <string name="story_contact">Perto do depósito de gelo, o rádio captou uma sequência que mudava sempre que a MiniNave ajustava sua rota. A tripulação enviou um pedido de ajuda com as coordenadas da Terra. Pela primeira vez desde a partida, alguém respondeu. Os sinais vinham de naves que não constavam em nenhum registro humano.\n\nA resposta foi seguida por uma formação de interceptação. A tripulação manteve o canal aberto entre os ataques para entender por que o pedido havia provocado aquela reação. Um trecho pôde ser traduzido: “Aguardem a patrulha”.</string>
+    <string name="story_exile_title">Sem porto de chegada</string>
+    <string name="story_exile">Durante a chegada da patrulha, a tripulação conseguiu traduzir a transmissão dos extraterrestres. Os agentes da patrulha haviam acompanhado de longe a guerra e o silêncio da Terra. A decisão dos postos que controlavam aquela rota era impedir a entrada de qualquer nave humana. Para os comandantes, o que aconteceu com a Terra bastava para condenar até quem havia fugido da guerra.\n\nDepois do combate, a MiniNave pediu abrigo a todos os postos no alcance de sua antena. Alguns repetiram a ordem de afastamento. Os demais ficaram em silêncio. A equipe guardou as gravações da Terra e se preparou para procurar, além daquela rota, alguém disposto a ouvir o seu lado.</string>
+    <string name="story_unlocked">Novo capítulo disponível no Diário de viagem.</string>
+    <string name="prologue_guide">Destrua ou desvie dos asteroides.</string>
+    <string name="boss_transmission_title">TRANSMISSÃO DA PATRULHA</string>
+    <string name="boss_transmission">Vocês destruíram o próprio planeta. Não serão bem-vindos a outros mundos. Serão eliminados aqui.</string>
+    <string name="new_high_score">Novo recorde!</string>
+    <string name="record_name">Seu nome</string>
+    <string name="record_name_required">Digite seu nome.</string>
+    <string name="save_high_score">Salvar recorde</string>
+    <string name="go_back">Voltar</string>
     <string name="play_again">Jogar de novo</string>
     <string name="control_title">Pilotagem</string>
     <string name="control_sensors">Sensores</string>

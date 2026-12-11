@@ -10,6 +10,8 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
+import android.text.StaticLayout;
+import android.text.TextPaint;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -21,6 +23,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.IntConsumer;
 
 @SuppressLint("ViewConstructor") // Instanciada pela atividade com as dependências do jogo.
 final class FlightView extends View {
@@ -34,7 +37,9 @@ final class FlightView extends View {
     private final TiltInput tilt;
     private final GameAudio audio;
     private final Runnable onResult;
+    private final IntConsumer onPhaseComplete;
     private final Flight flight;
+    private final StaticLayout bossTransmission;
     private final ShipMesh ship;
     private final Map<Flight.Kind, ShipMesh> opponents = new EnumMap<>(Flight.Kind.class);
     private final Bitmap shot, meteorWall, staticStars, staticWarp, staticExhaust;
@@ -42,6 +47,7 @@ final class FlightView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint backdrop = new Paint();
     private final LinearGradient[] backgrounds = {
+            new LinearGradient(0, 0, 320, 640, 0xff202634, 0xff080911, Shader.TileMode.CLAMP),
             new LinearGradient(0, 0, 320, 640, 0xff131e36, 0xff050812, Shader.TileMode.CLAMP),
             new LinearGradient(340, 0, 0, 640, 0xff26334a, 0xff080b17, Shader.TileMode.CLAMP)
     };
@@ -58,10 +64,11 @@ final class FlightView extends View {
     private float touchHorizontal, touchVertical;
     private float joystickX, joystickY, joystickDx, joystickDy, joystickRadius;
 
-    FlightView(Context context, TiltInput tilt, GameAudio audio, Runnable onResult) {
+    FlightView(Context context, TiltInput tilt, GameAudio audio, IntConsumer onPhaseComplete, Runnable onResult) {
         super(context);
         this.tilt = tilt;
         this.audio = audio;
+        this.onPhaseComplete = onPhaseComplete;
         this.onResult = onResult;
         try {
             var assets = context.getAssets();
@@ -76,11 +83,17 @@ final class FlightView extends View {
             staticStars = bitmap("efeitos/estrelas-estaticas.png");
             staticWarp = bitmap("efeitos/hiper-estatico.png");
             staticExhaust = bitmap("efeitos/propulsao-estatica.png");
-            flight = new Flight(Arrays.asList(loadStage(1), loadStage(2)));
+            flight = new Flight(Arrays.asList(StageMap.prologue(), loadStage(1), loadStage(2)));
         } catch (IOException error) {
             throw new IllegalStateException("Falha ao carregar os dados do voo.", error);
         }
         paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        TextPaint transmissionPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        transmissionPaint.setColor(LIGHT);
+        transmissionPaint.setTextSize(17);
+        String transmission = context.getString(R.string.boss_transmission);
+        bossTransmission = StaticLayout.Builder.obtain(transmission, 0, transmission.length(), transmissionPaint, 276)
+                .setLineSpacing(3, 1).setIncludePad(false).build();
         Random random = new Random(42);
         for (float[] star : stars) {
             star[0] = random.nextFloat() * Flight.WIDTH;
@@ -164,6 +177,23 @@ final class FlightView extends View {
         invalidate();
     }
 
+    boolean hasResult() {
+        return scene == Scene.RESULT;
+    }
+
+    int resultTitle() {
+        return flight.result == Flight.Result.CLEARED ? R.string.sector_cleared : R.string.game_over;
+    }
+
+    int score() {
+        return flight.points;
+    }
+
+    void positionPauseButton(View button, int size) {
+        button.setTranslationX(Math.max(0, Math.min(getWidth() - size, left + 332 * scale - size / 2f)));
+        button.setTranslationY(Math.max(0, top + 26.5f * scale - size / 2f));
+    }
+
     private void update(float seconds) {
         clock += seconds;
         if (scene == Scene.WARP) {
@@ -174,15 +204,19 @@ final class FlightView extends View {
         if (scene != Scene.FLIGHT) return;
         int previousShots = flight.shotsFired;
         int previousImpacts = flight.impacts;
+        boolean bossWasSpeaking = flight.bossSpeaking();
         float horizontal = controls == ControlMode.SENSORS ? tilt.horizontal : touchHorizontal;
         float vertical = controls == ControlMode.SENSORS ? tilt.vertical : touchVertical;
         flight.step(seconds, horizontal, vertical);
+        if (!bossWasSpeaking && flight.bossSpeaking()) stopTouch();
         if (flight.shotsFired != previousShots) audio.fire();
         if (flight.impacts != previousImpacts) audio.impact();
         if (flight.result == Flight.Result.NEXT_PHASE) {
+            onPhaseComplete.accept(flight.phase);
             flight.advance();
             startWarp();
         } else if (flight.result != Flight.Result.ACTIVE) {
+            if (flight.result == Flight.Result.CLEARED) onPhaseComplete.accept(flight.phase);
             stopTouch();
             scene = Scene.RESULT;
             post(onResult);
@@ -224,12 +258,15 @@ final class FlightView extends View {
                 drawShip(canvas);
                 drawHud(canvas);
                 text(canvas, "HIPERESPAÇO", 180, 291, 27, LIGHT, Paint.Align.CENTER);
+                if (flight.phase == 0) {
+                    text(canvas, getContext().getString(R.string.prologue_guide), 180, 321, 15, LIGHT, Paint.Align.CENTER);
+                }
             }
             case FLIGHT, RESULT -> {
                 drawCombat(canvas);
                 drawShip(canvas);
                 drawHud(canvas);
-                if (scene == Scene.RESULT) drawResult(canvas);
+                if (flight.bossSpeaking()) drawBossTransmission(canvas);
             }
         }
         canvas.restore();
@@ -259,13 +296,13 @@ final class FlightView extends View {
     }
 
     private float sunX() {
-        return flight.phase == 1 ? -.46f : -.18f;
+        return -.74f + flight.phase * .28f;
     }
 
     private void drawSpace(Canvas canvas) {
         boolean menu = scene == Scene.MENU || scene == Scene.OPTIONS;
         boolean hyper = scene == Scene.WARP;
-        backdrop.setShader(backgrounds[menu ? 0 : flight.phase-1]);
+        backdrop.setShader(backgrounds[menu ? 1 : flight.phase]);
         canvas.drawRect(0, 0, Flight.WIDTH, Flight.HEIGHT, backdrop);
         if (effects == 0) {
             image(canvas, hyper ? staticWarp : staticStars, 180, 320, 360, 640);
@@ -326,7 +363,7 @@ final class FlightView extends View {
         text(canvas, Integer.toString(flight.points), 180, 33, 21, LIGHT, Paint.Align.CENTER);
         for (int i = 0; i < 3; i++) {
             paint.setColor(i < flight.lives ? ACCENT : 0xff394259);
-            canvas.drawCircle(310 + 16*i, 28, 4.5f, paint);
+            canvas.drawCircle(250 + 16*i, 27, 4.5f, paint);
         }
         for (Flight.Enemy enemy : flight.enemies) {
             if (enemy.spawn.kind() != Flight.Kind.BOSS) continue;
@@ -337,12 +374,14 @@ final class FlightView extends View {
         }
     }
 
-    private void drawResult(Canvas canvas) {
-        paint.setColor(0xdf080d18);
-        canvas.drawRect(0, 0, Flight.WIDTH, Flight.HEIGHT, paint);
-        boolean victory = flight.result == Flight.Result.CLEARED;
-        text(canvas, victory ? "Setor concluído" : "Fim de partida", 180, 310, 31, LIGHT, Paint.Align.CENTER);
-        text(canvas, flight.points + " pontos", 180, 351, 18, ACCENT, Paint.Align.CENTER);
+    private void drawBossTransmission(Canvas canvas) {
+        paint.setColor(0xf2111929);
+        canvas.drawRoundRect(26, 220, 334, 272 + bossTransmission.getHeight(), 12, 12, paint);
+        text(canvas, getContext().getString(R.string.boss_transmission_title), 42, 245, 13, ACCENT, Paint.Align.LEFT);
+        canvas.save();
+        canvas.translate(42, 257);
+        bossTransmission.draw(canvas);
+        canvas.restore();
     }
 
     private void text(Canvas canvas, String value, float x, float y, float size, int color, Paint.Align align) {
@@ -392,7 +431,8 @@ final class FlightView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        if (controls == ControlMode.SENSORS || scene != Scene.FLIGHT || joystickRadius <= 0) return false;
+        if (!running || controls == ControlMode.SENSORS || scene != Scene.FLIGHT
+                || joystickRadius <= 0 || flight.bossSpeaking()) return false;
         int index = event.getActionIndex();
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN -> {

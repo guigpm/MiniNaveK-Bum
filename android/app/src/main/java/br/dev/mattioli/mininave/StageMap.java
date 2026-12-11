@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.ArrayList;
 import java.util.List;
 
 final class StageMap {
@@ -12,6 +13,21 @@ final class StageMap {
     private static final int FMAP = 0x464d4150;
     private static final int MPHD = 0x4d504844;
     private static final int BODY = 0x424f4459;
+
+    static List<Flight.Spawn> prologue() {
+        int[][] lanesByWave = {{2}, {0, 4}, {1, 3}, {0, 1, 2}, {2, 3, 4}, {0, 2, 4}, {1, 2, 4}, {0, 2, 3}};
+        List<Flight.Spawn> waves = new ArrayList<>();
+        for (int wave = 0; wave < lanesByWave.length; wave++) {
+            for (int lane : lanesByWave[wave]) {
+                float time = 1f + wave * 2.2f;
+                float x = (lane + .5f) * Flight.WIDTH / 5;
+                waves.add(new Flight.Spawn(time, x, (wave + lane) % 3, Flight.Kind.METEOR));
+            }
+        }
+        waves.add(new Flight.Spawn(5.4f, 268, 0, Flight.Kind.METEOR));
+        waves.add(new Flight.Spawn(11.4f, 92, 2, Flight.Kind.METEOR));
+        return waves;
+    }
 
     static void read(InputStream source, Flight.Kind kind, List<Flight.Spawn> waves)
             throws IOException {

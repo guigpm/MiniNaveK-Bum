@@ -9,17 +9,24 @@ import android.graphics.drawable.RippleDrawable;
 import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.InputFilter;
+import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.function.IntConsumer;
 
@@ -30,22 +37,27 @@ public final class MainActivity extends Activity {
     private static final int MATCH = -1;
     private static final int WRAP = -2;
 
-    private enum Page { MENU, OPTIONS, GAME, RESULT }
+    private enum Page { MENU, OPTIONS, GAME, PAUSED, PAUSE_OPTIONS, RESULT, RECORDS, STORY }
 
     private TiltInput tilt;
     private GameAudio audio;
     private SharedPreferences preferences;
+    private HighScores highScores;
+    private StoryProgress storyProgress;
+    private StoryProgress.Chapter readingChapter;
     private FrameLayout overlay;
     private FlightView game;
+    private ImageButton pauseButton;
     private Page page;
     private ControlMode controls;
-    private boolean hasSensor;
     private int music, effects, particles;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         preferences = getSharedPreferences("voo", MODE_PRIVATE);
+        highScores = new HighScores(getSharedPreferences("recordes", MODE_PRIVATE));
+        storyProgress = new StoryProgress(getSharedPreferences("historia", MODE_PRIVATE));
         music = preferences.getInt("musica", 55);
         effects = preferences.getInt("efeitos", 65);
         particles = preferences.getInt("particulas", 70);
@@ -67,8 +79,13 @@ public final class MainActivity extends Activity {
             }
             return insets;
         });
-        game = new FlightView(this, tilt, audio, () -> show(Page.RESULT));
+        game = new FlightView(this, tilt, audio, this::unlockStory, () -> {
+            if (page == Page.GAME) show(Page.RESULT);
+        });
         game.setEffects(particles);
+        game.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (pauseButton != null) game.positionPauseButton(pauseButton, dp(48));
+        });
         root.addView(game, new FrameLayout.LayoutParams(MATCH, MATCH));
         overlay = new FrameLayout(this);
         root.addView(overlay, new FrameLayout.LayoutParams(MATCH, MATCH));
@@ -79,6 +96,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (page == Page.PAUSED || page == Page.PAUSE_OPTIONS) return;
         audio.resume();
         game.resume();
         if (page == Page.GAME) {
@@ -103,38 +121,84 @@ public final class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (page == Page.MENU) finish();
-        else show(Page.MENU);
+        switch (page) {
+            case MENU -> finish();
+            case GAME -> pauseFlight();
+            case PAUSED -> continueFlight();
+            case PAUSE_OPTIONS -> show(Page.PAUSED);
+            case OPTIONS, RESULT, RECORDS -> show(Page.MENU);
+            case STORY -> leaveStory();
+        }
     }
 
     private void show(Page next) {
         if (page == Page.GAME && next != Page.GAME) tilt.stop();
         page = next;
         overlay.removeAllViews();
+        pauseButton = null;
+        boolean modal = next == Page.PAUSED || next == Page.PAUSE_OPTIONS || next == Page.RESULT;
+        overlay.setBackgroundColor(modal ? 0xc4080d18 : 0x00000000);
+        overlay.setClickable(modal);
         switch (page) {
             case MENU -> {
+                readingChapter = null;
                 game.showMenu(false);
                 showMainMenu();
             }
             case OPTIONS -> {
                 game.showMenu(true);
-                showOptions();
+                showOptions(Page.MENU);
             }
-            case GAME -> showFlightBar(false);
-            case RESULT -> showFlightBar(true);
+            case GAME -> showPauseButton();
+            case PAUSED -> showPauseMenu();
+            case PAUSE_OPTIONS -> showOptions(Page.PAUSED);
+            case RESULT -> showResultMenu();
+            case RECORDS -> {
+                game.showMenu(true);
+                showRecords();
+            }
+            case STORY -> {
+                game.showMenu(true);
+                showStory();
+            }
         }
     }
 
     private void play() {
-        startControls();
         game.startGame();
+        continueFlight();
+    }
+
+    private void pauseFlight() {
+        if (game.hasResult()) {
+            show(Page.RESULT);
+            return;
+        }
+        game.pause();
+        audio.pause();
+        show(Page.PAUSED);
+    }
+
+    private void continueFlight() {
+        startControls();
+        game.resume();
+        audio.resume();
         show(Page.GAME);
     }
 
+    private void exitFlight() {
+        show(Page.MENU);
+        game.resume();
+        audio.resume();
+    }
+
     private void startControls() {
-        hasSensor = controls == ControlMode.SENSORS
-                && tilt.start(getWindowManager().getDefaultDisplay().getRotation());
-        game.setControls(controls == ControlMode.SENSORS && !hasSensor ? ControlMode.JOYSTICK : controls);
+        ControlMode mode = controls;
+        if (mode == ControlMode.SENSORS && !tilt.start(getWindowManager().getDefaultDisplay().getRotation())) {
+            Toast.makeText(this, R.string.no_sensor, Toast.LENGTH_SHORT).show();
+            mode = ControlMode.JOYSTICK;
+        }
+        game.setControls(mode);
     }
 
     private void showMainMenu() {
@@ -148,14 +212,16 @@ public final class MainActivity extends Activity {
 
         LinearLayout actions = column();
         addButton(actions, "Jogar", true, this::play);
-        addButton(actions, "Configurar", false, () -> show(Page.OPTIONS));
+        addButton(actions, getString(R.string.high_scores), false, () -> show(Page.RECORDS));
+        addButton(actions, getString(R.string.story_title), false, () -> show(Page.STORY));
+        addButton(actions, getString(R.string.configure), false, () -> show(Page.OPTIONS));
         addButton(actions, "Sair", false, this::finish);
         FrameLayout.LayoutParams bottom = new FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM);
         bottom.setMargins(dp(36), 0, dp(36), dp(24));
         overlay.addView(actions, bottom);
     }
 
-    private void showOptions() {
+    private void showOptions(Page returnPage) {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         LinearLayout options = column();
@@ -181,7 +247,7 @@ public final class MainActivity extends Activity {
             save("particulas", value);
             game.setEffects(value);
         }, true);
-        addButton(options, "Voltar", true, () -> show(Page.MENU));
+        addButton(options, "Voltar", true, () -> show(returnPage));
 
         scroll.addView(options, new ScrollView.LayoutParams(MATCH, WRAP));
         FrameLayout.LayoutParams position = new FrameLayout.LayoutParams(MATCH, WRAP, Gravity.CENTER);
@@ -254,27 +320,135 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private void showFlightBar(boolean result) {
-        LinearLayout bar = new LinearLayout(this);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(dp(11), 0, dp(11), 0);
-        bar.setBackgroundColor(0xe6080d18);
-        if (!result) {
-            int hintText = controls == ControlMode.SENSORS && !hasSensor ? R.string.no_sensor : controls.hint;
-            TextView hint = label(getString(hintText), 12, MUTED);
-            bar.addView(hint, new LinearLayout.LayoutParams(0, WRAP, 1));
-            if (hasSensor) {
-                bar.addView(button(getString(R.string.recenter), false, tilt::recenter),
-                        new LinearLayout.LayoutParams(WRAP, dp(40)));
-            }
-        } else {
-            bar.addView(button(getString(R.string.play_again), true, this::play),
-                    new LinearLayout.LayoutParams(0, dp(43), 1));
+    private void showPauseButton() {
+        pauseButton = new ImageButton(this);
+        pauseButton.setImageResource(R.drawable.ic_pause_settings);
+        pauseButton.setContentDescription(getString(R.string.pause_game));
+        pauseButton.setTooltipText(getString(R.string.pause_game));
+        pauseButton.setBackground(new RippleDrawable(ColorStateList.valueOf(0x40ffffff), null,
+                surface(0xffffffff, 0xffffffff, 24)));
+        pauseButton.setOnClickListener(view -> pauseFlight());
+        int size = dp(48);
+        overlay.addView(pauseButton, new FrameLayout.LayoutParams(size, size, Gravity.TOP | Gravity.START));
+        game.positionPauseButton(pauseButton, size);
+    }
+
+    private void showPauseMenu() {
+        LinearLayout panel = showGamePanel(getString(R.string.pause_title));
+        if (controls == ControlMode.SENSORS) {
+            panel.addView(label(getString(R.string.resume_calibration), 13, MUTED));
         }
-        LinearLayout.LayoutParams menuPosition = new LinearLayout.LayoutParams(WRAP, dp(40));
-        menuPosition.leftMargin = dp(7);
-        bar.addView(button("Menu", false, () -> show(Page.MENU)), menuPosition);
-        overlay.addView(bar, new FrameLayout.LayoutParams(MATCH, dp(53), Gravity.BOTTOM));
+        addButton(panel, getString(R.string.resume_game), true, this::continueFlight);
+        addButton(panel, getString(R.string.configure), false, () -> show(Page.PAUSE_OPTIONS));
+        addButton(panel, getString(R.string.leave_match), false, this::exitFlight);
+    }
+
+    private void showResultMenu() {
+        LinearLayout panel = showGamePanel(getString(game.resultTitle()));
+        int score = game.score();
+        panel.addView(label(getResources().getQuantityString(R.plurals.score_total, score, score), 18, ACCENT));
+        if (highScores.qualifies(score)) addRecordEntry(panel, score);
+        addButton(panel, getString(R.string.play_again), true, this::play);
+        addButton(panel, "Menu", false, () -> show(Page.MENU));
+    }
+
+    private void addRecordEntry(LinearLayout panel, int score) {
+        TextView heading = label(getString(R.string.new_high_score), 17, LIGHT);
+        LinearLayout.LayoutParams spacing = new LinearLayout.LayoutParams(MATCH, WRAP);
+        spacing.topMargin = dp(16);
+        panel.addView(heading, spacing);
+
+        EditText name = new EditText(this);
+        name.setHint(R.string.record_name);
+        name.setSingleLine(true);
+        name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        name.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        name.setFilters(new InputFilter[]{new InputFilter.LengthFilter(HighScores.MAX_NAME_LENGTH)});
+        panel.addView(name, new LinearLayout.LayoutParams(MATCH, WRAP));
+
+        Runnable saveRecord = () -> {
+            String player = name.getText().toString().trim();
+            if (player.isEmpty()) {
+                name.setError(getString(R.string.record_name_required));
+                return;
+            }
+            highScores.add(player, score);
+            getSystemService(InputMethodManager.class).hideSoftInputFromWindow(name.getWindowToken(), 0);
+            show(Page.RECORDS);
+        };
+        name.setOnEditorActionListener((view, action, event) -> {
+            if (action != EditorInfo.IME_ACTION_DONE) return false;
+            saveRecord.run();
+            return true;
+        });
+        addButton(panel, getString(R.string.save_high_score), false, saveRecord);
+    }
+
+    private void showRecords() {
+        LinearLayout panel = showGamePanel(getString(R.string.high_scores));
+        int position = 1;
+        for (HighScores.Entry entry : highScores.entries()) {
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.addView(label(Integer.toString(position++), 15, MUTED),
+                    new LinearLayout.LayoutParams(dp(31), WRAP));
+            row.addView(label(entry.name(), 17, LIGHT), new LinearLayout.LayoutParams(0, WRAP, 1));
+            TextView points = label(Integer.toString(entry.points()), 17, ACCENT);
+            points.setGravity(Gravity.END);
+            row.addView(points, new LinearLayout.LayoutParams(WRAP, WRAP));
+            panel.addView(row, new LinearLayout.LayoutParams(MATCH, dp(43)));
+        }
+        addButton(panel, getString(R.string.go_back), true, () -> show(Page.MENU));
+    }
+
+    private void showStory() {
+        if (readingChapter == null) {
+            LinearLayout panel = showGamePanel(getString(R.string.story_title));
+            for (StoryProgress.Chapter chapter : StoryProgress.Chapter.values()) {
+                if (!storyProgress.isUnlocked(chapter)) continue;
+                addButton(panel, getString(chapter.title), false, () -> {
+                    readingChapter = chapter;
+                    show(Page.STORY);
+                });
+            }
+            addButton(panel, getString(R.string.go_back), true, this::leaveStory);
+        } else {
+            LinearLayout panel = showGamePanel(getString(readingChapter.title));
+            TextView story = label(getString(readingChapter.text), 16, LIGHT);
+            story.setLineSpacing(dp(4), 1);
+            LinearLayout.LayoutParams spacing = new LinearLayout.LayoutParams(MATCH, WRAP);
+            spacing.topMargin = dp(14);
+            spacing.bottomMargin = dp(8);
+            panel.addView(story, spacing);
+            addButton(panel, getString(R.string.go_back), true, this::leaveStory);
+        }
+    }
+
+    private void leaveStory() {
+        Page next = readingChapter == null ? Page.MENU : Page.STORY;
+        readingChapter = null;
+        show(next);
+    }
+
+    private void unlockStory(int phase) {
+        if (storyProgress.complete(phase)) {
+            Toast.makeText(this, R.string.story_unlocked, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private LinearLayout showGamePanel(String title) {
+        LinearLayout panel = column();
+        panel.setPadding(dp(23), dp(20), dp(23), dp(20));
+        panel.setBackground(surface(0xf2111929, 0xff32435b, 22));
+        TextView heading = label(title, 27, LIGHT);
+        heading.setTypeface(Typeface.DEFAULT_BOLD);
+        panel.addView(heading);
+        FrameLayout.LayoutParams position = new FrameLayout.LayoutParams(MATCH, WRAP, Gravity.CENTER);
+        position.setMargins(dp(28), 0, dp(28), 0);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(panel, new ScrollView.LayoutParams(MATCH, WRAP));
+        overlay.addView(scroll, position);
+        return panel;
     }
 
     private void save(String key, int value) {

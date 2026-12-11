@@ -10,6 +10,8 @@ final class Flight {
     static final float SHIP_RADIUS = 16;
     private static final float SHOT_INTERVAL = 0.18f;
     private static final float SHIP_SPEED = 270;
+    private static final float BOSS_INTRO_SECONDS = 5.5f;
+    private static final float BOSS_ENTRY_Y = 115;
 
     enum Result { ACTIVE, LOST, NEXT_PHASE, CLEARED }
 
@@ -71,6 +73,7 @@ final class Flight {
     private int bossBurst;
     private float bossShotTime;
     private boolean bossArrived;
+    private float bossIntroRemaining;
 
     Flight(List<List<Spawn>> spawns) {
         stages = new ArrayList<>(spawns);
@@ -82,7 +85,7 @@ final class Flight {
         lives = 3;
         points = 0;
         shotsFired = impacts = 0;
-        phase = 1;
+        phase = 0;
         startPhase();
     }
 
@@ -93,13 +96,13 @@ final class Flight {
     }
 
     private void startPhase() {
-        waves = stages.get(phase - 1);
+        waves = stages.get(phase);
         enemies.clear();
         shots.clear();
         hostileShots.clear();
         x = WIDTH / 2;
         y = HEIGHT - 84;
-        bank = elapsed = shield = shotTime = bossShotTime = 0;
+        bank = elapsed = shield = shotTime = bossShotTime = bossIntroRemaining = 0;
         nextWave = bossBurst = 0;
         bossArrived = false;
         result = Result.ACTIVE;
@@ -107,6 +110,12 @@ final class Flight {
 
     void step(float seconds, float horizontal, float vertical) {
         if (result != Result.ACTIVE) return;
+        if (bossSpeaking()) {
+            Enemy boss = enemies.get(0);
+            boss.y = Math.min(BOSS_ENTRY_Y, boss.y + Kind.BOSS.speed * seconds);
+            bossIntroRemaining = Math.max(0, bossIntroRemaining - seconds);
+            return;
+        }
         elapsed += seconds;
         shield = Math.max(0, shield - seconds);
         x = clamp(x + horizontal * SHIP_SPEED * seconds, SHIP_RADIUS, WIDTH - SHIP_RADIUS);
@@ -127,17 +136,23 @@ final class Flight {
         moveHostileShots(seconds);
         if (lives == 0) result = Result.LOST;
         else if (nextWave == waves.size() && enemies.isEmpty()) {
-            if (phase == 1) {
+            if (phase < 2) {
                 result = Result.NEXT_PHASE;
             } else if (bossArrived) {
                 result = Result.CLEARED;
             } else {
+                shots.clear();
                 Enemy boss = new Enemy(new Spawn(elapsed, WIDTH / 2, 0, Kind.BOSS));
                 boss.velocityX = Kind.BOSS.speed;
                 enemies.add(boss);
                 bossArrived = true;
+                bossIntroRemaining = BOSS_INTRO_SECONDS;
             }
         }
+    }
+
+    boolean bossSpeaking() {
+        return bossIntroRemaining > 0;
     }
 
     private void moveEnemies(float seconds) {
@@ -195,10 +210,6 @@ final class Flight {
     }
 
     private void moveBoss(Enemy boss, float seconds) {
-        if (boss.y < 115) {
-            boss.y = Math.min(115, boss.y + boss.spawn.kind().speed * seconds);
-            return;
-        }
         boss.x += boss.velocityX * seconds;
         if (boss.x < 64 || boss.x > WIDTH - 64) {
             boss.x = clamp(boss.x, 64, WIDTH - 64);
