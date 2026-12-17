@@ -1,0 +1,3 @@
+[submodule "mininave-site"]
+	path = mininave-site
+	url = git@github.com:guigpm/mininave-site.git
